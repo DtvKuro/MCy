@@ -122,12 +122,12 @@ def resolve_model(model_id, warnings):
         return load_texture(v)
 
     gui = display.get("gui")
-    if flat or elements is None:
+    if elements is None:  # child elements override a flat vanilla parent (as in-game)
         tex = resolve_key("layer0")
         if tex is None:
             warnings.append(f"{model_id}: flat model without resolvable layer0")
             return None
-        return {"flat": True, "texture": tex, "gui": gui}
+        return {"flat": True, "texture": tex, "gui": gui, "fixed": display.get("fixed")}
 
     out_el = []
     for e in elements:
@@ -158,7 +158,7 @@ def resolve_model(model_id, warnings):
     if not out_el:
         warnings.append(f"{model_id}: no renderable faces")
         return None
-    return {"flat": False, "elements": out_el, "gui": gui}
+    return {"flat": False, "elements": out_el, "gui": gui, "fixed": display.get("fixed")}
 
 
 # ---------------------------------------------------------------- grouping label

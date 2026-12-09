@@ -125,10 +125,10 @@
   }
 
   // Wrap mesh in the display.gui transform (translation in model pixels, rotation XYZ, scale).
-  function buildGuiObject(model) {
+  function buildGuiObject(model, ctx) {
     const outer = new T.Group();
     outer.add(buildMesh(model));
-    const gui = model.gui || {};
+    const gui = model[ctx || "gui"] || {};
     const r = gui.rotation || [0, 0, 0], tr = gui.translation || [0, 0, 0], s = gui.scale || [1, 1, 1];
     outer.position.set(clamp(tr[0], -80, 80), clamp(tr[1], -80, 80), clamp(tr[2], -80, 80));
     outer.rotation.set(r[0] * DEG, r[1] * DEG, r[2] * DEG, "XYZ");
@@ -310,11 +310,13 @@
     vCam.aspect = w / h; vCam.updateProjectionMatrix();
   }
   function showVariant(vi) {
-    const variant = current.variants[vi];
+    const variant = current.variants[vi]; curVariant = vi;
     document.querySelectorAll("#m-variants button").forEach((b, i) => b.classList.toggle("on", i === vi));
     if (vObj) { vScene.remove(vObj); disposeObject(vObj); vObj = null; }
     const model = MODELS[variant.model];
-    if (model.flat) {
+    if (viewMode === "frame") {
+      vObj = buildFrameScene(model);
+    } else if (model.flat) {
       const geo = new T.PlaneGeometry(16, 16);
       const tx = texCache[model.texture].clone(); tx.flipY = true; tx.needsUpdate = true;
       vObj = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tx, alphaTest: 0.1, side: T.DoubleSide }));
@@ -325,11 +327,60 @@
     vObj.updateMatrixWorld(true);
     const bb = new T.Box3().setFromObject(vObj);
     const c = bb.getCenter(new T.Vector3()), size = bb.getSize(new T.Vector3()).length();
+    if (viewMode === "frame") {  // frame view: fixed camera on the wall, ~3 blocks tall
+      vControls.target.set(0, 0, 0);
+      vCam.position.set(10, 6, 62);
+      vCam.near = 0.5; vCam.far = 1000; vCam.updateProjectionMatrix(); vControls.update();
+      return;
+    }
     vControls.target.copy(c);
     vCam.position.set(c.x, c.y, c.z + size * 1.55);
     vCam.near = size / 100; vCam.far = size * 20; vCam.updateProjectionMatrix();
     vControls.update();
   }
+  /* Item-frame preview: wall of blocks + vanilla-sized frame (12x12 px) + item with display.fixed at 0.5 scale. */
+  let viewMode = "icon", curVariant = 0, wallTex = null;
+  function makeWallTexture() {
+    const c = document.createElement("canvas"); c.width = c.height = 16;
+    const g = c.getContext("2d");
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const v = 105 + Math.floor(rnd() * 30); g.fillStyle = `rgb(${v},${v},${v + 4})`; g.fillRect(x, y, 1, 1);
+    }
+    g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(0, 15, 16, 1); g.fillRect(15, 0, 1, 16);
+    const t = new T.CanvasTexture(c);
+    t.magFilter = T.NearestFilter; t.minFilter = T.NearestFilter; t.colorSpace = T.SRGBColorSpace;
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(5, 5);
+    return t;
+  }
+  function buildFrameScene(model) {
+    const root = new T.Group();
+    wallTex = wallTex || makeWallTexture();
+    const wall = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshLambertMaterial({ map: wallTex }));
+    wall.position.z = -8.01; root.add(wall);                       // wall face; frame hangs on it
+    const wood = new T.MeshLambertMaterial({ color: 0x8a5a2b }), leather = new T.MeshLambertMaterial({ color: 0x9c6b3c });
+    const box = (w, h, d, x, y, z, m) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); root.add(b); };
+    box(10, 10, 0.5, 0, 0, -7.75, leather);                          // back panel
+    box(12, 1, 1, 0, 5.5, -7.5, wood); box(12, 1, 1, 0, -5.5, -7.5, wood);
+    box(1, 10, 1, 5.5, 0, -7.5, wood); box(1, 10, 1, -5.5, 0, -7.5, wood);
+    let item;
+    if (model.flat) {
+      const tx = texCache[model.texture].clone(); tx.flipY = true; tx.needsUpdate = true;
+      item = new T.Mesh(new T.PlaneGeometry(16, 16), new T.MeshLambertMaterial({ map: tx, alphaTest: 0.1, side: T.DoubleSide }));
+    } else {
+      item = buildGuiObject(model, "fixed");
+    }
+    const holder = new T.Group(); holder.scale.setScalar(0.5); holder.rotation.y = Math.PI; holder.position.z = -7.0; holder.add(item);  // frames show the item from its north side
+    root.add(holder);
+    return root;
+  }
+  document.getElementById("m-view").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    viewMode = b.dataset.v;
+    document.querySelectorAll("#m-view button").forEach(x => x.classList.toggle("on", x === b));
+    showVariant(curVariant);
+  });
+
   function openModal(w) {
     current = w;
     if (!vRenderer) initViewer();
@@ -372,5 +423,6 @@
   /* ------------------------------------------------------------ boot */
   buildGrid();
   loadTextures().then(() => { initThumbRenderer(); renderAllThumbs(); });
+  window.__setView = v => document.querySelector(`#m-view button[data-v="${v}"]`).click();
   window.__openByName = name => { const w = WEAPONS.find(x => x.name === name); if (w) openModal(w); };
 })();

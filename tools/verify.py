@@ -52,8 +52,10 @@ def main():
         page.screenshot(path=str(SHOTS / "grid.png"))
         page.screenshot(path=str(SHOTS / "grid_full.png"), full_page=True)
         for n in names:  # "Name#2" opens the 2nd model variant (e.g. the shield version)
-            base, _, vi = n.partition("#")
+            base, at, view = n.partition("@")  # "Name@frame" shows the item-frame view
+            base, _, vi = base.partition("#")
             page.evaluate("n => window.__openByName(n)", base)
+            page.evaluate("v => window.__setView(v)", view if at else "icon")
             if vi:
                 page.click(f"#m-variants button[data-i='{int(vi) - 1}']")
             page.wait_for_timeout(800)
