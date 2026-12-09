@@ -1,4 +1,6 @@
-/* Live background: drifting light-purple glow particles over black/dark violet. Pure canvas, no assets. */
+/* Live background: drifting light-purple glow particles over black/dark violet.
+   Kept cheap: one pre-drawn glow sprite (no canvas shadowBlur), ~30 fps cap, devicePixelRatio 1,
+   paused while the tab is hidden or the weapon pop-up is open. The slow nebula is pure CSS (styles.css). */
 (function () {
   "use strict";
   const c = document.createElement("canvas");
@@ -6,56 +8,64 @@
   document.body.prepend(c);
   const g = c.getContext("2d");
   const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W = 0, H = 0, dpr = 1, parts = [], orbs = [];
+  const modal = document.getElementById("modal");
+  let W = 0, H = 0, parts = [];
+
+  // pre-drawn glow sprites (round + square "pixel"), tinted light purple
+  function sprite(square) {
+    const s = document.createElement("canvas"); s.width = s.height = 32;
+    const x = s.getContext("2d");
+    const grd = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grd.addColorStop(0, "rgba(235,215,255,1)");
+    grd.addColorStop(0.18, "rgba(200,160,255,.9)");
+    grd.addColorStop(0.45, "rgba(150,90,255,.25)");
+    grd.addColorStop(1, "rgba(120,60,255,0)");
+    x.fillStyle = grd; x.fillRect(0, 0, 32, 32);
+    if (square) { x.fillStyle = "rgba(240,225,255,1)"; x.fillRect(14, 14, 4, 4); }
+    return s;
+  }
+  const SPR = [sprite(false), sprite(true)];
 
   function rand(a, b) { return a + Math.random() * (b - a); }
   function particle(y) {
-    return { x: rand(0, W), y: y == null ? rand(0, H) : y, r: rand(0.6, 2.2), vy: rand(6, 22), vx: rand(-4, 4),
-      tw: rand(0, Math.PI * 2), ts: rand(0.6, 2), hue: rand(258, 285), sq: Math.random() < 0.35 };
+    return { x: rand(0, W), y: y == null ? rand(0, H) : y, s: rand(8, 22), vy: rand(6, 20), vx: rand(-3, 3),
+      tw: rand(0, Math.PI * 2), ts: rand(0.6, 1.8), k: Math.random() < 0.35 ? 1 : 0 };
   }
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     W = window.innerWidth; H = window.innerHeight;
-    c.width = W * dpr; c.height = H * dpr;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(140, W * H / 14000));
+    c.width = W; c.height = H;
+    const n = Math.round(Math.min(70, W * H / 22000));
     parts = Array.from({ length: n }, () => particle());
-    orbs = Array.from({ length: 4 }, (_, i) => ({ x: rand(0, W), y: rand(0, H), r: rand(180, 360),
-      a: rand(0, Math.PI * 2), s: rand(0.02, 0.05) * (i % 2 ? 1 : -1), hue: rand(262, 280) }));
   }
 
-  let last = performance.now();
-  function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  let last = performance.now(), acc = 0, running = false;
+  function draw() {
     g.clearRect(0, 0, W, H);
-    // slow drifting nebula orbs
-    for (const o of orbs) {
-      o.a += o.s * dt;
-      const x = o.x + Math.cos(o.a) * 60, y = o.y + Math.sin(o.a * 1.3) * 40;
-      const grd = g.createRadialGradient(x, y, 0, x, y, o.r);
-      grd.addColorStop(0, `hsla(${o.hue},80%,45%,0.10)`);
-      grd.addColorStop(1, "hsla(270,80%,30%,0)");
-      g.fillStyle = grd; g.fillRect(x - o.r, y - o.r, o.r * 2, o.r * 2);
+    for (const p of parts) {
+      g.globalAlpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(p.tw));
+      g.drawImage(SPR[p.k], p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
     }
-    // rising glow particles
-    g.globalCompositeOperation = "lighter";
-    for (let i = 0; i < parts.length; i++) {
-      const p = parts[i];
-      p.y -= p.vy * dt; p.x += p.vx * dt; p.tw += p.ts * dt;
-      if (p.y < -10) parts[i] = particle(H + 10);
-      const a = 0.35 + 0.35 * Math.sin(p.tw);
-      g.shadowBlur = 12; g.shadowColor = `hsla(${p.hue},100%,75%,${a})`;
-      g.fillStyle = `hsla(${p.hue},100%,${p.sq ? 70 : 82}%,${a})`;
-      if (p.sq) g.fillRect(p.x, p.y, p.r * 1.6, p.r * 1.6);   // little "pixel" particles, Minecraft-style
-      else { g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill(); }
-    }
-    g.shadowBlur = 0; g.globalCompositeOperation = "source-over";
-    if (!still && !document.hidden) requestAnimationFrame(frame);
+    g.globalAlpha = 1;
   }
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && !still) { last = performance.now(); requestAnimationFrame(frame); }
-  });
-  window.addEventListener("resize", resize);
-  resize();
-  requestAnimationFrame(frame);
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now; acc += dt;
+    if (acc >= 1 / 30) {                       // ~30 fps is plenty for slow drift
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        p.y -= p.vy * acc; p.x += p.vx * acc; p.tw += p.ts * acc;
+        if (p.y < -20) parts[i] = particle(H + 20);
+      }
+      acc = 0;
+      draw();
+    }
+    if (shouldRun()) requestAnimationFrame(frame); else running = false;
+  }
+  function shouldRun() { return !still && !document.hidden && !(modal && !modal.hidden); }
+  function kick() {
+    if (!running && shouldRun()) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+  }
+  document.addEventListener("visibilitychange", kick);
+  if (modal) new MutationObserver(kick).observe(modal, { attributes: true, attributeFilter: ["hidden"] });
+  window.addEventListener("resize", () => { resize(); draw(); });
+  resize(); draw(); kick();
 })();
