@@ -189,6 +189,17 @@ SERIES_BY_NAME = {
     "Bloodborne": ["Holy Moonlight Sword"],
     "Warcraft": ["Frostmorne"],
     "Terraria": ["Terra Blade"],
+    # magic staffs (item/anime/staffs/)
+    "Frieren": ["Frieren Staff", "Frieren Staff 2", "Frieren Staff 3", "Frieren Staff 4", "Fern Staff"],
+    "Konosuba": ["Megumin's Staff", "Megumin's Staff 2"],
+    "Overlord": ["Staff of Ainz Ooal Gown"],
+    "Black Myth: Wukong": ["Ruyi Jingu Bang"],
+    "Mushoku Tensei": ["Roxy Staff 2"],
+    "Harry Potter": ["Phoenix Wand", "Incendio Wand"],
+    "Lord of the Rings": ["Gandalf's Staff"],
+    "Ninjago": ["Anacondrai Staff", "Constrictai Staff", "Fangpyre Staff", "Hypnobrai Staff", "Venomari Staff",
+                "Remnant Staff"],
+    "Wynncraft": ["Nordic Staff"],
 }
 NAME_SERIES = {n: s for s, names in SERIES_BY_NAME.items() for n in names}
 
