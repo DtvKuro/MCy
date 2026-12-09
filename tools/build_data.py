@@ -163,6 +163,46 @@ def resolve_model(model_id, warnings):
     return {"flat": False, "elements": out_el, "gui": gui, "fixed": display.get("fixed")}
 
 
+# ---------------------------------------------------------------- series (anime / game) for the site's Series filter
+# Merged anime packs live in models/item/anime/<folder>/ -> one series per folder.
+SERIES_BY_PACK = {
+    "demon_slayer": "Demon Slayer", "nichirin_katanas": "Demon Slayer", "bleach": "Bleach",
+    "teyvat": "Genshin Impact", "sao": "Sword Art Online", "mushoku_tensei": "Mushoku Tensei",
+    "legendsmith": "Final Fantasy", "zoro_katanas": "One Piece", "enma": "One Piece", "yoru": "One Piece",
+    "shusui": "One Piece", "kusanagi": "Naruto", "minato_kunai": "Naruto", "sasuke_katana": "Naruto",
+    "rimuru_sword": "Tensura", "drago_blade": "Tensura", "chainsaw_man": "Chainsaw Man",
+}
+# Original Triuve weapons that are recognisably from a series (by exact name). Everything else = no series.
+SERIES_BY_NAME = {
+    "Solo Leveling": ["Awakened Kasaka's Fang", "Venom Fang", "Kamish Wrath Alpha", "Kamish Wrath Beta",
+                      "Demonking Dagger", "Demonking Longsword", "Baruka's Dagger", "Knight Killer"],
+    "Devil May Cry": ["Yamato", "Vergil's Sheathe", "Devil Sword Dante", "Devil Sword Awakened", "Red Queen"],
+    "Metal Gear Rising": ["Murasama", "Sam's Sheathe"],
+    "Sword Art Online": ["Elucidator", "Dark Repulsor"],
+    "Demon Slayer": ["Tengen's Blade"],
+    "One Piece": ["Yoru", "Shusui no Yeri"],
+    "Noragami": ["Noragami"],
+    "RWBY": ["Crescent Rose"],
+    "Seven Deadly Sins": ["Divine Axe Rhitta"],
+    "Kill la Kill": ["Scissor Blade"],
+    "Elden Ring": ["Rivers Of Blood", "Hand of Malenia", "Godskin Stitcher", "Carian Knight's Sword"],
+    "Bloodborne": ["Holy Moonlight Sword"],
+    "Warcraft": ["Frostmorne"],
+    "Terraria": ["Terra Blade"],
+}
+NAME_SERIES = {n: s for s, names in SERIES_BY_NAME.items() for n in names}
+
+
+def series_of(name, model_ids):
+    if name in NAME_SERIES:
+        return NAME_SERIES[name]
+    for mid in model_ids:
+        parts = strip_ns(mid).split("/")
+        if len(parts) > 2 and parts[1] == "anime":
+            return SERIES_BY_PACK.get(parts[2])
+    return None
+
+
 # ---------------------------------------------------------------- grouping label
 def group_label(items):
     s = set(items)
@@ -228,6 +268,7 @@ def main():
             "itemLabels": [item_label(i) for i in items],
             "categories": list(OrderedDict.fromkeys(item_category(i) for i in items)),
             "group": group_label(items),
+            "series": series_of(name, [v["model"] for v in variants]),
             "variants": variants,
         })
 

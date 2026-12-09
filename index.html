@@ -4,43 +4,90 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Triuve Warriors — Weapon Catalog</title>
+<link rel="preload" href="fonts/cinzel-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="grain" aria-hidden="true"></div>
+
 <header class="top">
-  <div class="brand">
-    <h1><span class="gold">Triuve</span> <span class="red">Warriors</span> <span class="dim">— Catalog</span></h1>
-    <a class="dl-btn" href="safety.html">🛡 Safety &amp; credits</a>
-    <nav class="tabs" id="tabs">
-      <button data-tab="weapons" class="on">Weapons</button>
-      <button data-tab="paintings">Paintings</button>
-    </nav>
-    <p class="hint" id="hint-weapons">Rename the item in an anvil to the <b>exact</b> name (case-sensitive). Click a card to inspect it in 3D.</p>
-    <p class="hint" id="hint-paintings" hidden>Every placeable painting shows one of these images. Sizes are in blocks (wide × tall), drawn to scale. In survival, Minecraft places the <b>largest</b> painting that fits the wall, so use a frame of that exact size to get a specific one — or pick it from the creative Paintings tab.</p>
-  </div>
-  <div class="controls" id="weapon-controls">
-    <input id="search" type="search" placeholder="Search weapons…" autocomplete="off">
-    <div id="filters" class="filters"></div>
-    <div id="status" class="status"></div>
-  </div>
+  <a class="logo" href="#" aria-label="Triuve Warriors">
+    <span class="sigil" aria-hidden="true"></span>
+    <span class="wordmark">Triuve <em>Warriors</em></span>
+  </a>
+  <nav class="tabs" id="tabs">
+    <button data-tab="weapons" class="on">Weapons</button>
+    <button data-tab="paintings">Paintings</button>
+  </nav>
+  <a class="dl-btn" href="safety.html"><span class="shield" aria-hidden="true"></span>Safety &amp; credits</a>
 </header>
 
+<section class="hero" id="hero">
+  <div class="hero-text">
+    <p class="eyebrow">§ Resource pack archive · Minecraft 26.3</p>
+    <h1 class="title"><span>Triuve</span><span>Warriors</span></h1>
+    <p class="lede" id="hint-weapons">Every rename weapon in the pack. Type the <b>exact</b> name into an anvil (it's case-sensitive) and the weapon is yours. Click any weapon to inspect it from every angle.</p>
+    <p class="lede" id="hint-paintings" hidden>Every placeable painting shows one of these images. Sizes are in blocks (wide × tall), drawn to scale. In survival, Minecraft places the <b>largest</b> painting that fits the wall, so use a frame of that exact size to get a specific one — or pick it from the creative Paintings tab.</p>
+    <dl class="stats" id="stats"></dl>
+    <div class="cta">
+      <a class="btn primary" href="#armory">Enter the armory</a>
+      <a class="btn ghost" href="safety.html">Safety &amp; credits</a>
+    </div>
+  </div>
+  <div class="showcase" id="showcase">
+    <div class="pedestal" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="turntable"><div class="turn-img" id="featured-img"></div></div>
+    <div class="feature-tag">
+      <span class="eyebrow">Featured relic</span>
+      <strong id="featured-name"></strong>
+      <span class="feature-actions"><button class="btn small" id="featured-open">Inspect</button><button class="btn small ghost" id="featured-next" aria-label="Show another weapon">↻ Another</button></span>
+    </div>
+  </div>
+</section>
+
+<div class="controls" id="weapon-controls">
+  <div class="search-wrap">
+    <span class="search-ico" aria-hidden="true"></span>
+    <input id="search" type="search" placeholder="Search 300+ weapons…" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+  <div id="filters" class="filters"></div>
+  <div id="status" class="status"></div>
+</div>
+
+<div class="section-head" id="armory"><span>The Armory</span></div>
 <main id="grid" class="grid"></main>
 <main id="paintings" class="paintings" hidden></main>
 
+<footer class="foot">
+  <span class="sigil small" aria-hidden="true"></span>
+  Fan showcase · pictures only · nothing to download · <a href="safety.html">Safety &amp; credits</a>
+</footer>
+
 <div id="modal" class="modal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="m-name">
     <button class="close" id="modal-close" aria-label="Close">✕</button>
-    <div class="viewer" id="viewer"></div>
+    <div class="viewer-wrap">
+      <div class="runes" aria-hidden="true"><i></i><i></i></div>
+      <div class="viewer" id="viewer"></div>
+      <div class="viewer-bar">
+        <div id="m-view" class="seg"><button data-v="icon" class="on">3D view</button><button data-v="frame">In item frame</button></div>
+        <button class="seg-btn on" id="m-auto" aria-pressed="true">⟳ Auto-spin</button>
+      </div>
+    </div>
     <div class="modal-info">
+      <p class="eyebrow" id="m-kind"></p>
       <h2 id="m-name"></h2>
-      <button id="m-copy" class="copy">Copy name</button>
+      <div class="anvil">
+        <span class="anvil-label">Anvil name</span>
+        <code class="anvil-slot" id="m-anvil"></code>
+        <button id="m-copy" class="copy">Copy name</button>
+      </div>
       <div id="m-variants" class="variants"></div>
-      <div id="m-view" class="variants"><button data-v="icon" class="on">3D view</button><button data-v="frame">In item frame</button></div>
       <h3>Applies to</h3>
       <p id="m-group" class="group"></p>
       <div id="m-chips" class="chips"></div>
-      <p class="hint">Drag to rotate · scroll to zoom</p>
+      <p class="hint">Drag to rotate · scroll to zoom · Esc to close</p>
     </div>
   </div>
 </div>

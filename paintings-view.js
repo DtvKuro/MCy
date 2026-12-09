@@ -47,6 +47,8 @@
     document.getElementById("hint-weapons").hidden = !w;
     document.getElementById("hint-paintings").hidden = w;
     pane.hidden = w;
+    for (const id of ["showcase", "stats", "armory"]) document.getElementById(id).hidden = !w;
+    document.querySelector(".cta").hidden = !w;
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
     history.replaceState(null, "", "#" + tab);
   };

@@ -13,8 +13,13 @@
   const search = document.getElementById("search");
   const filtersEl = document.getElementById("filters");
   const statusEl = document.getElementById("status");
-  const active = new Set();
+  const active = new Set();        // item-type filters (OR)
+  let activeSeries = "";            // series filter ("" = all)
   const cards = [];
+  const CAT_COLOR = { Sword: "--c-sword", Axe: "--c-axe", Mace: "--c-mace", Shield: "--c-shield", Bow: "--c-bow",
+    Crossbow: "--c-crossbow", Pickaxe: "--c-tool", Shovel: "--c-tool" };
+  const SERIES = [...new Set(WEAPONS.map(w => w.series).filter(Boolean))]
+    .sort((a, b) => WEAPONS.filter(w => w.series === b).length - WEAPONS.filter(w => w.series === a).length || a.localeCompare(b));
 
   function chipsHtml(w) {
     return w.itemLabels.map((l, i) => `<span class="chip ${cat(w.items[i])}">${esc(l)}</span>`).join("");
@@ -46,40 +51,47 @@
     const settle = () => { if (--pending === 0) window.__thumbsDone = true; };
     WEAPONS.forEach((w, idx) => {
       const el = document.createElement("article");
-      el.className = "card";
+      el.className = "card" + (idx < 24 ? " enter" : "");
       el.dataset.idx = idx;
-      el.innerHTML = `<div class="thumb"><div class="spin"></div></div>
-        <div class="name">${esc(w.name)}</div>
+      el.style.setProperty("--c", `var(${CAT_COLOR[w.categories[0]] || "--glow"})`);
+      if (idx < 24) el.style.setProperty("--i", idx);
+      el.innerHTML = `<div class="thumb"><span class="idx">#${String(idx + 1).padStart(3, "0")}</span>
+          ${w.series ? `<span class="series-tag">${esc(w.series)}</span>` : ""}<div class="spin"></div></div>
+        <div class="card-body"><div class="name">${esc(w.name)}</div>
         <p class="group">${esc(w.group)}</p>
-        <div class="chips">${cardChips(w)}</div>`;
+        <div class="chips">${cardChips(w)}</div></div>`;
       const img = new Image();
       img.alt = w.name; img.decoding = "async";
-      img.onload = () => { el.querySelector(".thumb").replaceChildren(img); settle(); };
-      img.onerror = () => { el.querySelector(".thumb").textContent = "?"; settle(); };
+      img.onload = () => { el.querySelector(".thumb .spin").replaceWith(img); settle(); };
+      img.onerror = () => { el.querySelector(".thumb .spin").replaceWith("?"); settle(); };
       img.src = pic("thumb", w.variants[0].img);
       el.addEventListener("click", () => openModal(w));
       frag.appendChild(el);
-      cards.push({ el, w, text: (w.name + " " + w.group + " " + w.itemLabels.join(" ")).toLowerCase() });
+      cards.push({ el, w, text: (w.name + " " + w.group + " " + (w.series || "") + " " + w.itemLabels.join(" ")).toLowerCase() });
     });
     grid.appendChild(frag);
     const empty = document.createElement("div");
     empty.className = "empty"; empty.textContent = "No weapons match."; empty.hidden = true; empty.id = "empty";
     grid.appendChild(empty);
 
-    const all = document.createElement("button");
-    all.textContent = "All"; all.className = "on"; all.dataset.cat = "";
-    filtersEl.appendChild(all);
-    CATEGORIES.forEach(c => {
-      const n = WEAPONS.filter(w => w.categories.includes(c)).length;
-      const b = document.createElement("button");
-      b.textContent = `${c} (${n})`; b.dataset.cat = c;
-      filtersEl.appendChild(b);
-    });
+    const chipBtn = (label, n, attrs, color) =>
+      `<button ${attrs}>${color ? `<span class="dot" style="--c:var(${color})"></span>` : ""}${esc(label)}${n != null ? ` <span class="n">${n}</span>` : ""}</button>`;
+    filtersEl.innerHTML =
+      `<div class="controls-row types"><span class="lbl">Type</span>${chipBtn("All", WEAPONS.length, 'data-cat="" class="on"')}` +
+      CATEGORIES.map(c => chipBtn(c, WEAPONS.filter(w => w.categories.includes(c)).length, `data-cat="${c}"`, CAT_COLOR[c])).join("") + `</div>` +
+      `<div class="controls-row series-row"><span class="lbl">Series</span>${chipBtn("All", null, 'data-series="" class="on"')}` +
+      SERIES.map(sr => chipBtn(sr, WEAPONS.filter(w => w.series === sr).length, `data-series="${esc(sr)}"`)).join("") +
+      chipBtn("Original", WEAPONS.filter(w => !w.series).length, 'data-series="__none"') + `</div>`;
     filtersEl.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
-      const c = b.dataset.cat;
-      if (!c) active.clear(); else if (active.has(c)) active.delete(c); else active.add(c);
-      filtersEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.cat ? active.has(x.dataset.cat) : active.size === 0));
+      if (b.dataset.series !== undefined) {
+        activeSeries = b.dataset.series;
+        filtersEl.querySelectorAll("[data-series]").forEach(x => x.classList.toggle("on", x === b));
+      } else {
+        const c = b.dataset.cat;
+        if (!c) active.clear(); else if (active.has(c)) active.delete(c); else active.add(c);
+        filtersEl.querySelectorAll("[data-cat]").forEach(x => x.classList.toggle("on", x.dataset.cat ? active.has(x.dataset.cat) : active.size === 0));
+      }
       applyFilter();
     });
     search.addEventListener("input", applyFilter);
@@ -90,11 +102,12 @@
     const q = search.value.trim().toLowerCase();
     let shown = 0;
     for (const c of cards) {
-      const ok = (!q || c.text.includes(q)) && (active.size === 0 || c.w.categories.some(x => active.has(x)));
+      const ser = activeSeries === "" || (activeSeries === "__none" ? !c.w.series : c.w.series === activeSeries);
+      const ok = ser && (!q || c.text.includes(q)) && (active.size === 0 || c.w.categories.some(x => active.has(x)));
       c.el.hidden = !ok; if (ok) shown++;
     }
     document.getElementById("empty").hidden = shown > 0;
-    statusEl.textContent = `${shown} of ${WEAPONS.length} weapons`;
+    statusEl.textContent = shown === WEAPONS.length ? `${shown} weapons` : `${shown} of ${WEAPONS.length} weapons`;
   }
 
   /* ------------------------------------------------------------ pop-up viewer (pre-rendered turntable) */
@@ -103,7 +116,14 @@
   viewer.innerHTML = `<div class="spin-view"><div class="spin-img"></div></div><img class="frame-img" alt="" hidden>`;
   const spinView = viewer.querySelector(".spin-view"), spinImg = viewer.querySelector(".spin-img");
   const frameImg = viewer.querySelector(".frame-img");
-  let current, curVariant = 0, viewMode = "icon", frameIdx = 0, zoom = 1;
+  let current, curVariant = 0, viewMode = "icon", frameIdx = 0, zoom = 1, auto = true, autoTimer = 0;
+  const autoBtn = document.getElementById("m-auto");
+  function setAuto(on) {
+    auto = on; autoBtn.classList.toggle("on", on); autoBtn.setAttribute("aria-pressed", on);
+    clearInterval(autoTimer);
+    if (on && !modal.hidden) autoTimer = setInterval(() => { if (!drag && viewMode !== "frame") setFrame(frameIdx + 1); }, 110);
+  }
+  autoBtn.addEventListener("click", () => setAuto(!auto));
 
   function setFrame(i) {
     frameIdx = ((i % SPIN_FRAMES) + SPIN_FRAMES) % SPIN_FRAMES;
@@ -129,6 +149,7 @@
   let drag = null;
   viewer.addEventListener("pointerdown", e => {
     drag = { x: e.clientX, f: frameIdx }; viewer.setPointerCapture(e.pointerId); viewer.classList.add("dragging");
+    if (auto) setAuto(false);
   });
   viewer.addEventListener("pointermove", e => {
     if (!drag || viewMode === "frame") return;
@@ -149,6 +170,8 @@
   function openModal(w) {
     current = w;
     document.getElementById("m-name").textContent = w.name;
+    document.getElementById("m-anvil").textContent = w.name;
+    document.getElementById("m-kind").textContent = [w.series || "Triuve original", w.categories.join(" · ")].join("  ·  ");
     document.getElementById("m-group").textContent = w.group;
     document.getElementById("m-chips").innerHTML = chipsHtml(w);
     const vEl = document.getElementById("m-variants");
@@ -159,8 +182,9 @@
     copy.textContent = "Copy name"; copy.classList.remove("done");
     modal.hidden = false;
     showVariant(0);
+    setAuto(true);
   }
-  function closeModal() { modal.hidden = true; }
+  function closeModal() { modal.hidden = true; clearInterval(autoTimer); }
   document.getElementById("m-variants").addEventListener("click", e => {
     const b = e.target.closest("button"); if (b) showVariant(+b.dataset.i);
   });
@@ -177,7 +201,29 @@
     btn.textContent = "Copied!"; btn.classList.add("done");
   });
 
+  /* ------------------------------------------------------------ hero */
+  function buildHero() {
+    const stats = [["Weapons", WEAPONS.length], ["Series", SERIES.length], ["Item types", CATEGORIES.length],
+      ["Paintings", (window.PAINTINGS || []).length || 47]];
+    document.getElementById("stats").innerHTML = stats.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+    const pool = WEAPONS.filter(w => w.series && !/bow|crossbow|shield/i.test(w.categories[0]));
+    let feat;
+    const pick = () => {
+      let next; do { next = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && next === feat);
+      feat = next;
+      document.getElementById("featured-img").style.backgroundImage = `url("${pic("spin", feat.variants[0].img)}")`;
+      document.getElementById("featured-name").textContent = feat.name;
+    };
+    pick();
+    document.getElementById("featured-next").addEventListener("click", pick);
+    document.getElementById("featured-open").addEventListener("click", () => openModal(feat));
+  }
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement !== search && modal.hidden) { e.preventDefault(); search.focus(); }
+  });
+
   /* ------------------------------------------------------------ boot */
+  buildHero();
   buildGrid();
   window.__setView = v => document.querySelector(`#m-view button[data-v="${v}"]`).click();
   window.__setFrame = i => setFrame(i);
