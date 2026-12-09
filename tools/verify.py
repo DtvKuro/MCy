@@ -36,7 +36,7 @@ def main():
     with sync_playwright() as p:
         kw = {"executable_path": CHROME} if os.path.isfile(CHROME) else {}
         b = p.chromium.launch(args=["--allow-file-access-from-files", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"], **kw)
-        page = b.new_page(viewport={"width": 1440, "height": 1000})
+        page = b.new_page(viewport={"width": 1440, "height": 1000}, reduced_motion="reduce")
         errs = []
         page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errs.append(str(e)))

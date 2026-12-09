@@ -1,3 +1,4 @@
 _screens/
 __pycache__/
 *.pyc
+tools/_build/

@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 PACK = Path(r"C:\FXKuroo\Gaming\Resource Packs\_Triuve source\§6§lTriuve §c§lWarriors")
-OUT = Path(__file__).resolve().parent.parent / "download" / "Triuve-Warriors.zip"
+OUT = Path(__file__).resolve().parent / "_build" / "Triuve-Warriors.zip"  # local only, not published
 
 
 def main():
