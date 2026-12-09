@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const WEAPONS = window.WEAPONS;
-  const CATEGORIES = ["Sword", "Axe", "Mace", "Shield", "Bow", "Crossbow", "Pickaxe", "Shovel"];
+  const CATEGORIES = ["Sword", "Axe", "Spear", "Mace", "Shield", "Bow", "Crossbow", "Pickaxe", "Shovel"];
   const SPIN_FRAMES = 24;
   const pic = (kind, slug) => `img/${kind}/${slug}.${kind === "frame" ? "jpg" : "webp"}`;
 
@@ -16,7 +16,7 @@
   const active = new Set();        // item-type filters (OR)
   let activeSeries = "";            // series filter ("" = all)
   const cards = [];
-  const CAT_COLOR = { Sword: "--c-sword", Axe: "--c-axe", Mace: "--c-mace", Shield: "--c-shield", Bow: "--c-bow",
+  const CAT_COLOR = { Sword: "--c-sword", Axe: "--c-axe", Spear: "--c-mace", Mace: "--c-mace", Shield: "--c-shield", Bow: "--c-bow",
     Crossbow: "--c-crossbow", Pickaxe: "--c-tool", Shovel: "--c-tool" };
   const SERIES = [...new Set(WEAPONS.map(w => w.series).filter(Boolean))]
     .sort((a, b) => WEAPONS.filter(w => w.series === b).length - WEAPONS.filter(w => w.series === a).length || a.localeCompare(b));

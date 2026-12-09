@@ -18,11 +18,12 @@ OUT = os.path.join(ROOT, "tools", "_build", "data.js")      # full models + text
 CATALOG = os.path.join(ROOT, "catalog.js")                  # public: names/items + picture paths, no models
 
 TIERS = ["wooden", "stone", "iron", "golden", "diamond", "netherite"]
-TIER_LABEL = {"wooden": "Wooden", "stone": "Stone", "iron": "Iron", "golden": "Golden",
+TIER_LABEL = {"wooden": "Wooden", "stone": "Stone", "copper": "Copper", "iron": "Iron", "golden": "Golden",
               "diamond": "Diamond", "netherite": "Netherite"}
 CATS = ["sword", "axe", "pickaxe", "shovel"]
 SINGLE = {"mace": "Mace", "shield": "Shield", "bow": "Bow", "crossbow": "Crossbow"}
-ITEM_ORDER = [f"{t}_{c}" for c in CATS for t in TIERS] + list(SINGLE)
+SPEARS = [f"{t}_spear" for t in ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")]
+ITEM_ORDER = [f"{t}_{c}" for c in CATS for t in TIERS] + SPEARS + list(SINGLE)
 
 
 def item_label(item):
@@ -228,6 +229,9 @@ def group_label(items):
         if full[c] and not any(f"{t}_{c}" in done for t in TIERS):
             parts.append(f"All {c}s" if c != "axe" else "All axes")
             done |= {f"{t}_{c}" for t in TIERS}
+    if all(sp in s for sp in SPEARS):
+        parts.append("All spears")
+        done |= set(SPEARS)
     rest = [item_label(i) for i in ITEM_ORDER if i in s and i not in done]
     if parts:
         label = ", ".join(parts)
