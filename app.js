@@ -206,12 +206,16 @@
     const stats = [["Weapons", WEAPONS.length], ["Series", SERIES.length], ["Item types", CATEGORIES.length],
       ["Paintings", (window.PAINTINGS || []).length || 47]];
     document.getElementById("stats").innerHTML = stats.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
-    const pool = WEAPONS.filter(w => w.series && !/bow|crossbow|shield/i.test(w.categories[0]));
+    const hero = window.HERO ? new Set(window.HERO) : null;  // slugs with a pre-rendered img/hero/<slug>.webp
+    const pool = WEAPONS.filter(w => w.series && !/bow|crossbow|shield/i.test(w.categories[0]) && (!hero || hero.has(w.variants[0].img)));
+    const still = !hero || matchMedia("(prefers-reduced-motion: reduce)").matches;  // animated WebP can't be paused: show the thumb
     let feat;
     const pick = () => {
       let next; do { next = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && next === feat);
       feat = next;
-      document.getElementById("featured-img").style.backgroundImage = `url("${pic("spin", feat.variants[0].img)}")`;
+      const img = document.getElementById("featured-img");
+      img.src = pic(still ? "thumb" : "hero", feat.variants[0].img);
+      img.alt = feat.name;
       document.getElementById("featured-name").textContent = feat.name;
     };
     pick();

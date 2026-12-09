@@ -97,12 +97,11 @@ body::after { content: ""; position: fixed; inset: -20%; z-index: -2; pointer-ev
 .btn.ghost { background: transparent; }
 .btn.small { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
 
-/* featured relic: pre-rendered turntable stepped with CSS steps() — no JS per frame */
+/* featured relic: pre-rendered smooth turntable (animated WebP picture) — no JS per frame */
 .showcase { position: relative; height: 470px; display: grid; place-items: center; }
 .turntable { position: relative; z-index: 2; width: 380px; height: 380px; margin-top: -40px; }
-.turn-img { width: 100%; height: 100%; background-repeat: no-repeat; background-size: 2400% 100%;
-  animation: turn 5.4s steps(24) infinite; filter: drop-shadow(0 18px 24px rgba(0,0,0,.6)) drop-shadow(0 0 24px rgba(150,95,255,.25)); }
-@keyframes turn { from { background-position-x: 0%; } to { background-position-x: 104.3478%; } }  /* 24/23 */
+.turn-img { display: block; width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 18px 24px rgba(0,0,0,.6)) drop-shadow(0 0 24px rgba(150,95,255,.25)); }
 .pedestal { position: absolute; left: 50%; bottom: 64px; width: 360px; height: 110px; transform: translateX(-50%); }
 .pedestal i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(185,140,255,.5); transform: rotateX(70deg); }
 .pedestal i:nth-child(1) { box-shadow: 0 0 40px rgba(150,95,255,.45), inset 0 0 40px rgba(150,95,255,.35); background: radial-gradient(closest-side, rgba(139,77,255,.35), transparent); }
@@ -297,5 +296,5 @@ body::after { content: ""; position: fixed; inset: -20%; z-index: -2; pointer-ev
   .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body::after, .turn-img, .pedestal i, .runes i, .card.enter { animation: none !important; }
+  body::after, .pedestal i, .runes i, .card.enter { animation: none !important; }
 }
