@@ -23,7 +23,8 @@ TIER_LABEL = {"wooden": "Wooden", "stone": "Stone", "copper": "Copper", "iron": 
 CATS = ["sword", "axe", "pickaxe", "shovel"]
 SINGLE = {"mace": "Mace", "shield": "Shield", "bow": "Bow", "crossbow": "Crossbow"}
 SPEARS = [f"{t}_spear" for t in ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")]
-ITEM_ORDER = [f"{t}_{c}" for c in CATS for t in TIERS] + SPEARS + list(SINGLE)
+ALL_TIERS = ["wooden", "stone", "copper", "iron", "golden", "diamond", "netherite"]  # copper tools: pickaxe/shovel only
+ITEM_ORDER = [f"{t}_{c}" for c in CATS for t in ALL_TIERS] + SPEARS + list(SINGLE)
 
 
 def item_label(item):
@@ -228,7 +229,7 @@ def group_label(items):
     for c in CATS:
         if full[c] and not any(f"{t}_{c}" in done for t in TIERS):
             parts.append(f"All {c}s" if c != "axe" else "All axes")
-            done |= {f"{t}_{c}" for t in TIERS}
+            done |= {f"{t}_{c}" for t in ALL_TIERS}
     if all(sp in s for sp in SPEARS):
         parts.append("All spears")
         done |= set(SPEARS)
