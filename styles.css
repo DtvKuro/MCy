@@ -15,7 +15,7 @@
   --gold: #d9c4ff; --red: #9d5cff; --accent: #7b3fe4;               /* legacy names used by paintings/safety */
   --glow-a: rgba(185,140,255,.55); --glow-b: rgba(150,95,255,.22);
   --c-sword: #8fc3ff; --c-axe: #ffb38a; --c-mace: #e3a6ff; --c-shield: #9ff0b4; --c-bow: #ffe08a;
-  --c-crossbow: #ffcf7a; --c-tool: #b8c0d8;
+  --c-crossbow: #ffcf7a; --c-tool: #b8c0d8; --c-armor: #f2c94c;
   --display: "Cinzel", "Trajan Pro", Georgia, serif;
   --ui: "Rajdhani", "Segoe UI", system-ui, sans-serif;
   --pixel: "Silkscreen", ui-monospace, monospace;
@@ -194,6 +194,7 @@ body::after { content: ""; position: fixed; inset: -20%; z-index: -2; pointer-ev
 .chip.Sword { color: var(--c-sword); } .chip.Axe { color: var(--c-axe); } .chip.Mace { color: var(--c-mace); }
 .chip.Shield { color: var(--c-shield); } .chip.Bow { color: var(--c-bow); } .chip.Crossbow { color: var(--c-crossbow); }
 .chip.Pickaxe, .chip.Shovel { color: var(--c-tool); }
+.chip.Armor { color: #8fe3ff; } .chip.Netherite { color: #ffd27a; }
 .empty { grid-column: 1 / -1; text-align: center; padding: 70px; color: var(--dim); font: 800 20px var(--display); letter-spacing: 2px; }
 
 /* ---------- footer ---------- */
@@ -252,6 +253,40 @@ body::after { content: ""; position: fixed; inset: -20%; z-index: -2; pointer-ev
 .close { position: absolute; top: 12px; right: 14px; z-index: 3; width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line2);
   background: var(--ink); color: var(--dim); font-size: 16px; cursor: pointer; }
 .close:hover { color: #fff; border-color: var(--glow); }
+
+/* ---------- armor: Minecraft-style inventory + tooltip ---------- */
+.inv { position: relative; width: min(600px, 100%); padding: 14px 18px 14px; background: #c6c6c6; border: 3px solid; border-color: #fff #555 #555 #fff;
+  border-radius: 4px; box-shadow: 0 0 0 2px #000, 0 0 60px var(--glow-b), 0 40px 100px rgba(0,0,0,.8); animation: pop .28s var(--ease); }
+.inv .close { top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 2px; background: #8b8b8b; color: #fff; border: 2px solid; border-color: #fff #373737 #373737 #fff; }
+.inv .close:hover { background: #a0a0ff; color: #fff; }
+.inv-title { margin: 0 40px 10px 2px; font: 400 14px var(--pixel); color: #404040; }
+.inv-body { display: grid; grid-template-columns: auto 230px 1fr; gap: 12px; align-items: start; }
+.inv-slots { display: flex; flex-direction: column; gap: 4px; }
+.slot { width: 58px; height: 58px; padding: 5px; cursor: pointer; background: #8b8b8b; border: 3px solid; border-color: #373737 #fff #fff #373737; }
+.slot img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.slot:hover, .slot:focus-visible { background: #b4b4b4; outline: none; }
+.inv-slots.netherite .slot img { filter: drop-shadow(0 0 6px rgba(255,214,110,.9)); }
+.inv-preview { position: relative; height: 250px; overflow: hidden; cursor: grab; touch-action: none; user-select: none; background: #000;
+  border: 3px solid; border-color: #373737 #fff #fff #373737; }
+.inv-preview.dragging { cursor: grabbing; }
+.inv-preview .spin-img { position: absolute; left: 50%; top: 50%; width: 112%; aspect-ratio: 1; translate: -50% -50%;
+  background-repeat: no-repeat; background-size: 2400% 100%; pointer-events: none; }
+.inv-mats { display: flex; flex-direction: column; gap: 6px; }
+.inv-mats button { padding: 8px 10px; cursor: pointer; font: 400 12px var(--pixel); color: #e0e0e0; text-shadow: 2px 2px #3f3f3f;
+  background: #6f6f6f; border: 2px solid; border-color: #aaa #2b2b2b #2b2b2b #aaa; box-shadow: 0 0 0 1px #000; }
+.inv-mats button:hover { background: #7f7fbf; }
+.inv-mats button.on { color: #ffffa0; background: #5a5a8a; border-color: #fff #2b2b2b #2b2b2b #fff; }
+.inv-note { margin: 12px 0 0; color: #404040; font: 600 14px/1.35 var(--ui); }
+.inv-hint { margin: 12px 0 0; color: #555; font: 400 9px var(--pixel); letter-spacing: .3px; }
+.mc-tip { position: fixed; z-index: 60; pointer-events: none; display: flex; flex-direction: column; gap: 3px; padding: 6px 9px 7px;
+  background: rgba(16,0,16,.95); border: 2px solid #3c0a8a; box-shadow: 0 0 0 2px rgba(16,0,16,.95); font: 400 12px var(--pixel); color: #aaa; white-space: nowrap; }
+.mc-tip b { color: #fff; font-weight: 400; font-style: italic; }
+.mc-tip .blue { color: #7b7bff; }
+@media (max-width: 640px) {
+  .inv-body { grid-template-columns: auto 1fr; }
+  .inv-side { grid-column: 1 / -1; }
+  .inv-mats { flex-direction: row; }
+}
 
 /* ---------- paintings ---------- */
 .paintings { padding: 10px 48px 50px; max-width: 1500px; margin: 0 auto; }

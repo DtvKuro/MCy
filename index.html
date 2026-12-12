@@ -17,6 +17,7 @@
   </a>
   <nav class="tabs" id="tabs">
     <button data-tab="weapons" class="on">Weapons</button>
+    <button data-tab="armor">Armor</button>
     <button data-tab="paintings">Paintings</button>
   </nav>
   <a class="dl-btn" href="safety.html"><span class="shield" aria-hidden="true"></span>Safety &amp; credits</a>
@@ -27,6 +28,7 @@
     <p class="eyebrow">§ Resource pack archive · Minecraft 26.3</p>
     <h1 class="title"><span>Triuve</span><span>Warriors</span></h1>
     <p class="lede" id="hint-weapons">Every rename weapon in the pack. Type the <b>exact</b> name into an anvil (it's case-sensitive) and the weapon is yours. Click any weapon to inspect it from every angle.</p>
+    <p class="lede" id="hint-armor" hidden>Full armor sets. Rename each <b>diamond</b> piece in an anvil to its <b>exact</b> name and it changes its worn look, with 3D parts. Upgrade it to <b>netherite</b> (the name stays) and it also gets an aura. Pieces work one by one, so you can mix sets. Click a set to open it, then click a piece to inspect it.</p>
     <p class="lede" id="hint-paintings" hidden>Every placeable painting shows one of these images. Sizes are in blocks (wide × tall), drawn to scale. In survival, Minecraft places the <b>largest</b> painting that fits the wall, so use a frame of that exact size to get a specific one — or pick it from the creative Paintings tab.</p>
     <dl class="stats" id="stats"></dl>
     <div class="cta">
@@ -57,6 +59,10 @@
 
 <div class="section-head" id="armory"><span>The Armory</span></div>
 <main id="grid" class="grid"></main>
+<section id="armor-pane" hidden>
+  <div class="section-head"><span>The Wardrobe</span></div>
+  <main id="armor-grid" class="grid"></main>
+</section>
 <main id="paintings" class="paintings" hidden></main>
 
 <footer class="foot">
@@ -92,11 +98,58 @@
   </div>
 </div>
 
+<div id="inv-modal" class="modal" hidden>
+  <div class="inv" role="dialog" aria-modal="true" aria-labelledby="inv-title">
+    <button class="close" id="inv-close" aria-label="Close">✕</button>
+    <p class="inv-title" id="inv-title"></p>
+    <div class="inv-body">
+      <div class="inv-slots" id="inv-slots"></div>
+      <div class="inv-preview" id="inv-preview"><div class="spin-img"></div></div>
+      <div class="inv-side">
+        <div class="inv-mats" id="inv-mats"><button data-m="diamond" class="on">Diamond</button><button data-m="netherite">Netherite</button></div>
+        <p class="inv-note" id="inv-note"></p>
+      </div>
+    </div>
+    <p class="inv-hint">Hover a piece to see its name · click it to inspect · drag the figure to turn it</p>
+  </div>
+  <div class="mc-tip" id="mc-tip" hidden></div>
+</div>
+
+<div id="piece-modal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="p-name">
+    <button class="close" id="p-close" aria-label="Close">✕</button>
+    <div class="viewer-wrap">
+      <div class="runes" aria-hidden="true"><i></i><i></i></div>
+      <div class="viewer" id="p-viewer"><div class="spin-view"><div class="spin-img"></div></div></div>
+      <div class="viewer-bar">
+        <div class="seg"><button class="on">3D view</button></div>
+        <button class="seg-btn on" id="p-auto" aria-pressed="true">⟳ Auto-spin</button>
+      </div>
+    </div>
+    <div class="modal-info">
+      <p class="eyebrow" id="p-kind"></p>
+      <h2 id="p-name"></h2>
+      <div class="anvil">
+        <span class="anvil-label">Anvil name</span>
+        <code class="anvil-slot" id="p-anvil"></code>
+        <button id="p-copy" class="copy">Copy name</button>
+      </div>
+      <h3>Applies to</h3>
+      <div id="p-chips" class="chips"></div>
+      <h3>On netherite</h3>
+      <p id="p-aura" class="group"></p>
+      <p class="hint">Drag to rotate · scroll to zoom · Esc to go back</p>
+    </div>
+  </div>
+</div>
+
 <script src="bg.js"></script>
 <script src="catalog.js"></script>
 <script src="hero.js"></script>
 <script src="app.js"></script>
 <script src="paintings.js"></script>
+<script src="armor.js"></script>
+<script src="armor-view.js"></script>
 <script src="paintings-view.js"></script>
 </body>
 </html>
