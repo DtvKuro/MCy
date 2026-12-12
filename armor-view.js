@@ -1,16 +1,17 @@
-/* Armor tab: full sets as cards. A set opens a Minecraft-style inventory (armor slots + the worn set turning in
-   the preview); hovering a slot shows the item name, clicking it opens the piece inspector.
+/* Armor tab: full sets as cards. A set opens a Minecraft-style inventory (armor slots + the worn set in the preview,
+   front / left / back / right views); hovering a slot shows the item name, clicking it opens the piece inspector.
    Pictures only (img/armor/<set>/...), made by tools/build_armor.py from in-game renders. */
 (function () {
   "use strict";
   const SETS = window.ARMOR || [];
-  const FRAMES = 24; // turntable frames per view (tools/build_armor.py)
+  const FRAMES = 4; // views per item: front, left, back, right (tools/build_armor.py)
+  const ANGLES = ["Front", "Left", "Back", "Right"];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const pic = (set, name) => `img/armor/${set.id}/${name}.webp`;
   const framePic = (set, view, i) => `img/armor/${set.id}/${view}/${String(i).padStart(2, "0")}.webp`;
 
-  /* ------------------------------------------------------------ turntable: separate frames decoded off the main thread
-     into ImageBitmaps (only for the view that is open) and drawn on a canvas; nothing animates while hidden. */
+  /* ------------------------------------------------------------ viewer: the four views decoded off the main thread into
+     ImageBitmaps (only for the item that is open) and drawn on a canvas; angle buttons, or drag sideways to turn. */
   function turntable(viewEl, placeholder, onUserDrag) {
     const canvas = document.createElement("canvas");
     canvas.className = placeholder.className;
@@ -29,11 +30,20 @@
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(b, 0, 0, canvas.width, canvas.height);
     }
-    const set = i => { frame = ((i % FRAMES) + FRAMES) % FRAMES; draw(); };
+    const bar = document.createElement("div");
+    bar.className = "angles";
+    bar.innerHTML = ANGLES.map((a, i) => `<button data-a="${i}">${a}</button>`).join("");
+    viewEl.appendChild(bar);
+    bar.addEventListener("pointerdown", e => e.stopPropagation());
+    bar.addEventListener("click", e => { const b = e.target.closest("button"); if (b && bitmaps[+b.dataset.a]) set(+b.dataset.a); });
+    const set = i => {
+      frame = ((i % FRAMES) + FRAMES) % FRAMES; draw();
+      bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.a === frame));
+    };
     const visible = () => canvas.isConnected && !viewEl.closest("[hidden]") && !document.hidden;
     function tick() {
       clearInterval(timer);
-      if (playing && visible()) timer = setInterval(() => { if (!drag && bitmaps[(frame + 1) % FRAMES]) set(frame + 1); }, 110);
+      if (playing && visible()) timer = setInterval(() => { if (!drag && bitmaps[(frame + 1) % FRAMES]) set(frame + 1); }, 1800);
     }
     new ResizeObserver(fit).observe(canvas);
     document.addEventListener("visibilitychange", tick);
@@ -44,7 +54,7 @@
     });
     viewEl.addEventListener("pointermove", e => {
       if (!drag) return;
-      const f = drag.f - Math.round((e.clientX - drag.x) / 12), i = ((f % FRAMES) + FRAMES) % FRAMES;
+      const f = drag.f - Math.round((e.clientX - drag.x) / 70), i = ((f % FRAMES) + FRAMES) % FRAMES;
       if (bitmaps[i]) set(i);
     });
     const end = () => { drag = null; viewEl.classList.remove("dragging"); };
@@ -55,7 +65,7 @@
         const my = ++token;
         bitmaps.forEach(b => b && b.close());
         bitmaps = [];
-        frame = 0;
+        set(0);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         this.zoom(1);
         fit();
@@ -84,6 +94,21 @@
     </article>`).join("") || `<div class="empty">No armor yet.</div>`;
   grid.addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openInv(SETS[+c.dataset.i]); });
 
+  /* ------------------------------------------------------------ wings: one card per set elytra (worn with its set),
+     opening the inspector with the wings alone on the bare body */
+  const WINGS = SETS.filter(s => s.wings).map(s => ({ set: s, piece: "elytra", label: "Elytra", name: s.wings.name, view: "wings" }));
+  const wingsGrid = document.getElementById("wings-grid");
+  document.getElementById("wings-head").hidden = !WINGS.length;
+  wingsGrid.innerHTML = WINGS.map((w, i) => `
+    <article class="card enter" data-i="${i}" style="--c:var(--c-armor);--i:${i}">
+      <div class="thumb"><span class="idx">#${String(i + 1).padStart(3, "0")}</span>
+        ${w.set.series ? `<span class="series-tag">${esc(w.set.series)}</span>` : ""}<img src="${pic(w.set, "wings_thumb")}" alt="${esc(w.name)}" decoding="async"></div>
+      <div class="card-body"><div class="name">${esc(w.name)}</div>
+        <p class="group">Elytra · goes with ${esc(w.set.name)}</p>
+        <div class="chips"><span class="chip Wings">Renamed elytra</span></div></div>
+    </article>`).join("");
+  wingsGrid.addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openPiece(WINGS[+c.dataset.i].set, WINGS[+c.dataset.i]); });
+
   /* ------------------------------------------------------------ inventory pop-up */
   const inv = document.getElementById("inv-modal");
   const slotsEl = document.getElementById("inv-slots");
@@ -107,7 +132,7 @@
     document.getElementById("inv-note").textContent = m === "netherite" ? curSet.aura : curSet.desc;
     slotsEl.classList.toggle("netherite", m === "netherite");
     invSpin.show(frames(curSet, "set_" + m));
-    invSpin.play(true);
+    invSpin.play(false);
   }
   document.getElementById("inv-mats").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMat(b.dataset.m); });
 
@@ -144,17 +169,18 @@
     document.getElementById("p-kind").textContent = `${s.name}  ·  ${p.label}`;
     document.getElementById("p-name").textContent = p.name;
     document.getElementById("p-anvil").textContent = p.name;
-    document.getElementById("p-chips").innerHTML =
+    document.getElementById("p-chips").innerHTML = p.view ? `<span class="chip Wings">Elytra</span>` :
       `<span class="chip Armor">Diamond ${esc(p.label.toLowerCase())}</span><span class="chip Netherite">Netherite ${esc(p.label.toLowerCase())}</span>`;
-    document.getElementById("p-aura").textContent = "Same look, plus the aura. " + s.aura;
+    document.getElementById("p-aura").textContent = p.view ? s.wings.desc : "Same look, plus the aura. " + s.aura;
+    document.getElementById("p-aura-h").textContent = p.view ? "The look" : "On netherite";
     const copy = document.getElementById("p-copy");
     copy.textContent = "Copy name"; copy.classList.remove("done");
     invSpin.play(false);
     pm.hidden = false;
-    pSpin.show(frames(s, p.piece));
-    setAuto(true);
+    pSpin.show(frames(s, p.view || p.piece));
+    setAuto(false);
   }
-  function closePiece() { pm.hidden = true; pSpin.play(false); if (!inv.hidden) invSpin.play(true); }
+  function closePiece() { pm.hidden = true; pSpin.play(false); }
   document.getElementById("p-close").addEventListener("click", closePiece);
   pm.addEventListener("click", e => { if (e.target === pm) closePiece(); });
   document.getElementById("p-copy").addEventListener("click", async () => {

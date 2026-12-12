@@ -28,7 +28,7 @@
     <p class="eyebrow">§ Resource pack archive · Minecraft 26.3</p>
     <h1 class="title"><span>Triuve</span><span>Warriors</span></h1>
     <p class="lede" id="hint-weapons">Every rename weapon in the pack. Type the <b>exact</b> name into an anvil (it's case-sensitive) and the weapon is yours. Click any weapon to inspect it from every angle.</p>
-    <p class="lede" id="hint-armor" hidden>Full armor sets. Rename each <b>diamond</b> piece in an anvil to its <b>exact</b> name and it changes its worn look, with 3D parts. Upgrade it to <b>netherite</b> (the name stays) and it also gets an aura. Pieces work one by one, so you can mix sets. Click a set to open it, then click a piece to inspect it.</p>
+    <p class="lede" id="hint-armor" hidden>Full armor sets. Rename each <b>diamond</b> piece in an anvil to its <b>exact</b> name and it changes its worn look, with 3D parts. Upgrade it to <b>netherite</b> (the name stays) and it also gets an aura. Pieces work one by one, so you can mix sets. The wings below go with a set: rename an <b>elytra</b> to the wings' name. Click a set to open it, then click a piece to inspect it.</p>
     <p class="lede" id="hint-paintings" hidden>Every placeable painting shows one of these images. Sizes are in blocks (wide × tall), drawn to scale. In survival, Minecraft places the <b>largest</b> painting that fits the wall, so use a frame of that exact size to get a specific one — or pick it from the creative Paintings tab.</p>
     <dl class="stats" id="stats"></dl>
     <div class="cta">
@@ -62,6 +62,8 @@
 <section id="armor-pane" hidden>
   <div class="section-head"><span>The Wardrobe</span></div>
   <main id="armor-grid" class="grid"></main>
+  <div class="section-head" id="wings-head" hidden><span>Wings</span></div>
+  <div id="wings-grid" class="grid"></div>
 </section>
 <main id="paintings" class="paintings" hidden></main>
 
@@ -78,7 +80,7 @@
       <div class="viewer" id="viewer"></div>
       <div class="viewer-bar">
         <div id="m-view" class="seg"><button data-v="icon" class="on">3D view</button><button data-v="frame">In item frame</button></div>
-        <button class="seg-btn on" id="m-auto" aria-pressed="true">⟳ Auto-spin</button>
+        <button class="seg-btn on" id="m-auto" aria-pressed="true">⟳ Auto-turn</button>
       </div>
     </div>
     <div class="modal-info">
@@ -123,7 +125,7 @@
       <div class="viewer" id="p-viewer"><div class="spin-view"><div class="spin-img"></div></div></div>
       <div class="viewer-bar">
         <div class="seg"><button class="on">3D view</button></div>
-        <button class="seg-btn on" id="p-auto" aria-pressed="true">⟳ Auto-spin</button>
+        <button class="seg-btn" id="p-auto" aria-pressed="false">⟳ Auto-turn</button>
       </div>
     </div>
     <div class="modal-info">
@@ -136,9 +138,9 @@
       </div>
       <h3>Applies to</h3>
       <div id="p-chips" class="chips"></div>
-      <h3>On netherite</h3>
+      <h3 id="p-aura-h">On netherite</h3>
       <p id="p-aura" class="group"></p>
-      <p class="hint">Drag to rotate · scroll to zoom · Esc to go back</p>
+      <p class="hint">Front · left · back · right · scroll to zoom · Esc to go back</p>
     </div>
   </div>
 </div>
