@@ -177,7 +177,8 @@ SERIES_BY_PACK = {
 # Original Triuve weapons that are recognisably from a series (by exact name). Everything else = no series.
 SERIES_BY_NAME = {
     "Solo Leveling": ["Awakened Kasaka's Fang", "Venom Fang", "Kamish Wrath Alpha", "Kamish Wrath Beta",
-                      "Demonking Dagger", "Demonking Longsword", "Baruka's Dagger", "Knight Killer"],
+                      "Demonking Dagger", "Demonking Longsword", "Baruka's Dagger", "Knight Killer",
+                      "Bloody Crimson Longsword"],
     "Devil May Cry": ["Yamato", "Vergil's Sheathe", "Devil Sword Dante", "Devil Sword Awakened", "Red Queen"],
     "Metal Gear Rising": ["Murasama", "Sam's Sheathe"],
     "Sword Art Online": ["Elucidator", "Dark Repulsor"],
@@ -254,6 +255,8 @@ def main():
     item_files = sorted(f for f in os.listdir(os.path.join(ASSETS, "items")) if f.endswith(".json"))
     for fn in item_files:
         item = fn[:-5]
+        if item == "elytra" or item.endswith(("_helmet", "_chestplate", "_leggings", "_boots")):
+            continue  # renamed armor / elytra looks: the Armor tab (build_armor.py)
         root = load_json(os.path.join(ASSETS, "items", fn))["model"]
         if strip_ns(root.get("type", "")) != "select" or root.get("component") != "minecraft:custom_name":
             warnings.append(f"{fn}: top-level is not a custom_name select")
