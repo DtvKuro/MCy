@@ -8,8 +8,9 @@ gradlew runClientGameTest, worktree Triuve-VFX-armor). Per set it writes:
 Copy them into tools/_build/armor_shots/ (or pass the screenshots dir). This script keys out the green, crops every
 view to one tight square framing, supersamples down and writes, per set (pictures only, no models or texture files):
   img/armor/<set>/thumb.webp             grid card (full diamond set, three-quarter view)
-  img/armor/<set>/<view>.webp            turntable sprite sheet: FRAMES frames in a COLS-wide grid (left to right, top to
-                                         bottom) for set_diamond, set_netherite, helmet, chestplate, leggings, boots
+  img/armor/<set>/<view>/NN.webp         turntable, FRAMES separate frames (00..23; the site decodes them to bitmaps and
+                                         draws them on a canvas) for set_diamond, set_netherite, helmet, chestplate,
+                                         leggings, boots
   img/armor/<set>/icon_<piece>.webp      inventory slot icon, exact alpha from the black/white pair
   armor.js                               names + picture paths
 The flat textures/item/armor/*.png in the pack are NOT used (stale placeholders).
@@ -26,7 +27,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS = os.path.join(ROOT, "tools", "_build", "armor_shots")  # copy of the gametest screenshots (local only, gitignored)
-FRAMES, COLS = 24, 6              # sprite grid 6 x 4 (keep in sync with armor-view.js)
+FRAMES = 24                       # keep in sync with armor-view.js
 SET_SIZE, PIECE_SIZE = 768, 1024  # frame size: worn-set sheets (inventory preview), piece sheets (inspector)
 ICON_SIZE, THUMB_FRAME = 256, 3
 
@@ -113,10 +114,9 @@ def main():
             print(f"{s['id']}/{view}")
             size = SET_SIZE if view.startswith("set_") else PIECE_SIZE
             frames = square_crop(load_view(shots, s["id"], view), size)
-            sheet = Image.new("RGBA", (size * COLS, size * (FRAMES // COLS)))
+            os.makedirs(os.path.join(d, view), exist_ok=True)
             for i, f in enumerate(frames):
-                sheet.paste(f, (i % COLS * size, i // COLS * size))
-            sheet.save(os.path.join(d, view + ".webp"), "WEBP", quality=90, alpha_quality=90, method=6)
+                f.save(os.path.join(d, view, f"{i:02d}.webp"), "WEBP", quality=90, alpha_quality=90, method=6)
             if view == "set_diamond":
                 frames[THUMB_FRAME].save(os.path.join(d, "thumb.webp"), "WEBP", quality=92, alpha_quality=95, method=6)
         for p, _, _ in PIECES:

@@ -4,33 +4,73 @@
 (function () {
   "use strict";
   const SETS = window.ARMOR || [];
-  const FRAMES = 24, COLS = 6, ROWS = FRAMES / COLS; // sprite sheet grid (tools/build_armor.py)
+  const FRAMES = 24; // turntable frames per view (tools/build_armor.py)
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const pic = (set, name) => `img/armor/${set.id}/${name}.webp`;
+  const framePic = (set, view, i) => `img/armor/${set.id}/${view}/${String(i).padStart(2, "0")}.webp`;
 
-  /* ------------------------------------------------------------ turntable (sprite sheet: FRAMES frames, COLS x ROWS) */
-  function turntable(viewEl, imgEl, onUserDrag) {
-    let frame = 0, zoom = 1, timer = 0, drag = null;
-    imgEl.style.backgroundSize = `${COLS * 100}% ${ROWS * 100}%`;
-    const set = i => {
-      frame = ((i % FRAMES) + FRAMES) % FRAMES;
-      imgEl.style.backgroundPosition = `${frame % COLS / (COLS - 1) * 100}% ${Math.floor(frame / COLS) / (ROWS - 1) * 100}%`;
-    };
+  /* ------------------------------------------------------------ turntable: separate frames decoded off the main thread
+     into ImageBitmaps (only for the view that is open) and drawn on a canvas; nothing animates while hidden. */
+  function turntable(viewEl, placeholder, onUserDrag) {
+    const canvas = document.createElement("canvas");
+    canvas.className = placeholder.className;
+    placeholder.replaceWith(canvas);
+    const ctx = canvas.getContext("2d");
+    let frame = 0, zoom = 1, timer = 0, drag = null, playing = false, bitmaps = [], token = 0;
+
+    function fit() { // backing store = displayed size x devicePixelRatio
+      const px = Math.max(1, Math.round(canvas.clientWidth * (window.devicePixelRatio || 1)));
+      if (canvas.width !== px) { canvas.width = canvas.height = px; draw(); }
+    }
+    function draw() {
+      const b = bitmaps[frame];
+      if (!b) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(b, 0, 0, canvas.width, canvas.height);
+    }
+    const set = i => { frame = ((i % FRAMES) + FRAMES) % FRAMES; draw(); };
+    const visible = () => canvas.isConnected && !viewEl.closest("[hidden]") && !document.hidden;
+    function tick() {
+      clearInterval(timer);
+      if (playing && visible()) timer = setInterval(() => { if (!drag && bitmaps[(frame + 1) % FRAMES]) set(frame + 1); }, 110);
+    }
+    new ResizeObserver(fit).observe(canvas);
+    document.addEventListener("visibilitychange", tick);
+
     viewEl.addEventListener("pointerdown", e => {
       drag = { x: e.clientX, f: frame }; viewEl.setPointerCapture(e.pointerId); viewEl.classList.add("dragging");
       if (onUserDrag) onUserDrag();
     });
-    viewEl.addEventListener("pointermove", e => { if (drag) set(drag.f - Math.round((e.clientX - drag.x) / 12)); });
+    viewEl.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const f = drag.f - Math.round((e.clientX - drag.x) / 12), i = ((f % FRAMES) + FRAMES) % FRAMES;
+      if (bitmaps[i]) set(i);
+    });
     const end = () => { drag = null; viewEl.classList.remove("dragging"); };
     viewEl.addEventListener("pointerup", end);
     viewEl.addEventListener("pointercancel", end);
     return {
-      show(src) { imgEl.style.backgroundImage = `url("${src}")`; set(0); this.zoom(1); },
-      zoom(z) { zoom = Math.min(4, Math.max(0.5, z)); imgEl.style.transform = `scale(${zoom})`; },
+      show(srcs) { // lazy: fetch + decode this view only, frame 0 first; free the previous view's bitmaps
+        const my = ++token;
+        bitmaps.forEach(b => b && b.close());
+        bitmaps = [];
+        frame = 0;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        this.zoom(1);
+        fit();
+        srcs.forEach((src, i) => fetch(src).then(r => r.blob()).then(createImageBitmap).then(b => {
+          if (my !== token) { b.close(); return; }
+          bitmaps[i] = b;
+          if (i === frame) draw();
+        }).catch(() => {}));
+      },
+      zoom(z) { zoom = Math.min(4, Math.max(0.5, z)); canvas.style.transform = `scale(${zoom})`; },
       get zoomLevel() { return zoom; },
-      play(on) { clearInterval(timer); if (on) timer = setInterval(() => { if (!drag) set(frame + 1); }, 110); },
+      play(on) { playing = on; tick(); },
     };
   }
+  const frames = (set, view) => Array.from({ length: FRAMES }, (_, i) => framePic(set, view, i));
 
   /* ------------------------------------------------------------ grid */
   const grid = document.getElementById("armor-grid");
@@ -58,15 +98,15 @@
     document.getElementById("inv-note").textContent = s.desc;
     slotsEl.innerHTML = s.pieces.map((p, i) => `
       <button class="slot" data-i="${i}" aria-label="${esc(p.name)}"><img src="${pic(s, "icon_" + p.piece)}" alt=""></button>`).join("");
+    inv.hidden = false; // visible first: the turntable only animates while shown
     setMat("diamond");
-    inv.hidden = false;
   }
   function setMat(m) {
     mat = m;
     document.querySelectorAll("#inv-mats button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
     document.getElementById("inv-note").textContent = m === "netherite" ? curSet.aura : curSet.desc;
     slotsEl.classList.toggle("netherite", m === "netherite");
-    invSpin.show(pic(curSet, "set_" + m));
+    invSpin.show(frames(curSet, "set_" + m));
     invSpin.play(true);
   }
   document.getElementById("inv-mats").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMat(b.dataset.m); });
@@ -111,7 +151,7 @@
     copy.textContent = "Copy name"; copy.classList.remove("done");
     invSpin.play(false);
     pm.hidden = false;
-    pSpin.show(pic(s, p.piece));
+    pSpin.show(frames(s, p.piece));
     setAuto(true);
   }
   function closePiece() { pm.hidden = true; pSpin.play(false); if (!inv.hidden) invSpin.play(true); }
