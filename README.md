@@ -15,7 +15,7 @@ Run from this folder (needs Python 3 with Pillow):
 ```
 python tools/build_data.py       # weapons -> data.js
 python tools/build_paintings.py  # paintings -> paintings/ + paintings.js
-python tools/build_armor.py      # armor renders (tools/_build/armor_shots/) -> img/armor/ + armor.js
+python tools/build_armor.py      # armor renders + 3D icon renders (tools/_build/armor_shots/) -> img/armor/ + armor.js
 ```
 
 3D rendering uses [three.js](https://threejs.org) (MIT, see `vendor/THREE-LICENSE.txt`).

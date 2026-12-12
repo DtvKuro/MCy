@@ -1,12 +1,18 @@
-"""Build the Armor tab: pictures + armor.js from the in-game turntable renders.
+"""Build the Armor tab: pictures + armor.js from the in-game renders.
 
-The renders come from the Triuve VFX mod's ArmorCatalogExportClientGameTest (run with TRIUVE_ARMOR_EXPORT=1):
-24 screenshots per view in a lime green room. Copy its *armorcat_* screenshots into tools/_build/armor_shots/. This script keys out the green, crops every view to one square
-framing and writes, per set (pictures only, no models or texture files):
+The renders come from the Triuve VFX mod's ArmorCatalogExportClientGameTest (run with TRIUVE_ARMOR_EXPORT=1 via
+gradlew runClientGameTest, worktree Triuve-VFX-armor). Per set it writes:
+  *_armorcat_<set>__<view>_NN.png       24 turntable screenshots per view, 2560x2560, narrow FOV, in a lime green room
+  *_armoricon_<set>__<piece>_black.png  the piece's real 3D GUI icon (the pack's item model, as in an inventory slot)
+  *_armoricon_<set>__<piece>_white.png  at GUI scale 32 (512 px), once on black and once on white
+Copy them into tools/_build/armor_shots/ (or pass the screenshots dir). This script keys out the green, crops every
+view to one tight square framing, supersamples down and writes, per set (pictures only, no models or texture files):
   img/armor/<set>/thumb.webp             grid card (full diamond set, three-quarter view)
-  img/armor/<set>/<view>.webp            24-frame turntable sprite: set_diamond, set_netherite, helmet, chestplate, leggings, boots
-  img/armor/<set>/icon_<piece>.webp      inventory slot icon (pack icon, enlarged)
+  img/armor/<set>/<view>.webp            turntable sprite sheet: FRAMES frames in a COLS-wide grid (left to right, top to
+                                         bottom) for set_diamond, set_netherite, helmet, chestplate, leggings, boots
+  img/armor/<set>/icon_<piece>.webp      inventory slot icon, exact alpha from the black/white pair
   armor.js                               names + picture paths
+The flat textures/item/armor/*.png in the pack are NOT used (stale placeholders).
 
 Usage:  python tools/build_armor.py [screenshots dir]
 """
@@ -15,13 +21,14 @@ import os
 import re
 import sys
 
+import numpy as np
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS = os.path.join(ROOT, "tools", "_build", "armor_shots")  # copy of the gametest screenshots (local only, gitignored)
-PACK_ICONS = os.path.join(r"C:\FXKuroo\Gaming\Resource Packs\_Triuve source\§6§lTriuve §c§lWarriors",
-                          "assets", "minecraft", "textures", "item", "armor")
-FRAMES, SIZE, THUMB_FRAME = 24, 512, 3
+FRAMES, COLS = 24, 6              # sprite grid 6 x 4 (keep in sync with armor-view.js)
+SET_SIZE, PIECE_SIZE = 768, 1024  # frame size: worn-set sheets (inventory preview), piece sheets (inspector)
+ICON_SIZE, THUMB_FRAME = 256, 3
 
 PIECES = [("helmet", "Helmet", "head"), ("chestplate", "Chestplate", "chest"),
           ("leggings", "Leggings", "legs"), ("boots", "Boots", "feet")]
@@ -35,29 +42,24 @@ SETS = [
         "aura": "Golden aura: soft gold motes rise from the crown and the armor, with a faint ripple behind the back.",
         "pieces": {"helmet": "Golden King's Helm", "chestplate": "Golden King's Chestplate",
                    "leggings": "Golden King's Leggings", "boots": "Golden King's Boots"},
-        "icons": {"helmet": "golden_king_helm", "chestplate": "golden_king_chestplate",
-                  "leggings": "golden_king_leggings", "boots": "golden_king_boots"},
     },
 ]
 
 
-def is_green(r, g, b):
-    # the lime room in every light level, down to the dark corners; gold (r > g), navy and red are never green
-    return g > 10 and g > r * 1.1 and g > b * 1.25
-
-
 def key(img):
-    """Lime backdrop -> transparent; strip the green spill from the edges that remain."""
-    img = img.convert("RGBA")
-    px = img.load()
-    for y in range(img.height):
-        for x in range(img.width):
-            r, g, b, a = px[x, y]
-            if is_green(r, g, b):
-                px[x, y] = (0, 0, 0, 0)
-            elif g > max(r, b):
-                px[x, y] = (r, max(r, b), b, a)
-    return img
+    """Lime backdrop -> transparent; strip the green spill from the edges that remain (gold, navy, red are never green)."""
+    a = np.asarray(img.convert("RGB")).astype(np.int32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    green = (g > 10) & (g > r * 1.1) & (g > b * 1.25)
+    g = np.where(g > np.maximum(r, b), np.maximum(r, b), g)
+    out = np.dstack([r, g, b, np.where(green, 0, 255)]).astype(np.uint8)
+    out[green, :3] = 0
+    return Image.fromarray(out, "RGBA")
+
+
+def shrink(img, size):
+    """Premultiplied downscale (supersampling), so keyed edges don't pick up dark fringes."""
+    return img.convert("RGBa").resize((size, size), Image.LANCZOS).convert("RGBA")
 
 
 def load_view(shots, set_id, view):
@@ -68,7 +70,7 @@ def load_view(shots, set_id, view):
     return [key(Image.open(os.path.join(shots, f))) for _, f in files]
 
 
-def square_crop(frames, pad=0.06):
+def square_crop(frames, size, pad=0.04):
     box = None
     for f in frames:
         b = f.getbbox()
@@ -76,10 +78,28 @@ def square_crop(frames, pad=0.06):
             box = b if box is None else (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
     if box is None:
         raise SystemExit("empty render")
+    w, h = frames[0].size
+    if box[0] <= 0 or box[1] <= 0 or box[2] >= w or box[3] >= h:
+        print(f"  warning: the armor touches the frame edge {box} of {w}x{h}; move the camera back (FRAMING in the test)")
+    print(f"  object {box[2] - box[0]}x{box[3] - box[1]} px of {w}x{h} -> {size} px frames")
     cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
     side = max(box[2] - box[0], box[3] - box[1]) * (1 + 2 * pad)
     c = (round(cx - side / 2), round(cy - side / 2), round(cx + side / 2), round(cy + side / 2))
-    return [f.crop(c).resize((SIZE, SIZE), Image.LANCZOS) for f in frames]
+    return [shrink(f.crop(c), size) for f in frames]
+
+
+def icon(shots, set_id, piece):
+    """Exact alpha from the same icon over black and over white: alpha = 1 - (white - black)."""
+    def load(bg):
+        pat = re.compile(rf"^\d+_armoricon_{re.escape(set_id)}__{piece}_{bg}\.png$")
+        names = sorted(f for f in os.listdir(shots) if pat.match(f))
+        if not names:
+            raise SystemExit(f"{set_id}/{piece}: no armoricon {bg} screenshot in {shots}")
+        return np.asarray(Image.open(os.path.join(shots, names[-1])).convert("RGB")).astype(np.float64) / 255
+    blk, wht = load("black"), load("white")
+    alpha = np.clip(1 - (wht - blk).mean(axis=2), 0, 1)
+    rgb = np.clip(blk / np.maximum(alpha, 1e-6)[..., None], 0, 1) * (alpha[..., None] > 0)
+    return Image.fromarray(np.round(np.dstack([rgb, alpha]) * 255).astype(np.uint8), "RGBA")
 
 
 def main():
@@ -90,17 +110,18 @@ def main():
         os.makedirs(d, exist_ok=True)
         views = ["set_diamond", "set_netherite"] + [p for p, _, _ in PIECES]
         for view in views:
-            frames = square_crop(load_view(shots, s["id"], view))
-            sheet = Image.new("RGBA", (SIZE * FRAMES, SIZE))
-            for i, f in enumerate(frames):
-                sheet.paste(f, (i * SIZE, 0))
-            sheet.save(os.path.join(d, view + ".webp"), "WEBP", quality=88, alpha_quality=90, method=6)
-            if view == "set_diamond":
-                frames[THUMB_FRAME].save(os.path.join(d, "thumb.webp"), "WEBP", lossless=True, method=6)
             print(f"{s['id']}/{view}")
+            size = SET_SIZE if view.startswith("set_") else PIECE_SIZE
+            frames = square_crop(load_view(shots, s["id"], view), size)
+            sheet = Image.new("RGBA", (size * COLS, size * (FRAMES // COLS)))
+            for i, f in enumerate(frames):
+                sheet.paste(f, (i % COLS * size, i // COLS * size))
+            sheet.save(os.path.join(d, view + ".webp"), "WEBP", quality=90, alpha_quality=90, method=6)
+            if view == "set_diamond":
+                frames[THUMB_FRAME].save(os.path.join(d, "thumb.webp"), "WEBP", quality=92, alpha_quality=95, method=6)
         for p, _, _ in PIECES:
-            icon = Image.open(os.path.join(PACK_ICONS, s["icons"][p] + ".png")).convert("RGBA")
-            icon.resize((128, 128), Image.NEAREST).save(os.path.join(d, f"icon_{p}.webp"), "WEBP", lossless=True)
+            shrink(icon(shots, s["id"], p), ICON_SIZE).save(os.path.join(d, f"icon_{p}.webp"), "WEBP", lossless=True, method=6)
+            print(f"{s['id']}/icon_{p}")
         out.append({
             "id": s["id"], "name": s["name"], "series": s["series"], "desc": s["desc"], "aura": s["aura"],
             "pieces": [{"piece": p, "label": label, "slot": slot, "name": s["pieces"][p]} for p, label, slot in PIECES],

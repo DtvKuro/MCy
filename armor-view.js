@@ -4,14 +4,18 @@
 (function () {
   "use strict";
   const SETS = window.ARMOR || [];
-  const FRAMES = 24;
+  const FRAMES = 24, COLS = 6, ROWS = FRAMES / COLS; // sprite sheet grid (tools/build_armor.py)
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const pic = (set, name) => `img/armor/${set.id}/${name}.webp`;
 
-  /* ------------------------------------------------------------ turntable (sprite sheet of FRAMES frames) */
+  /* ------------------------------------------------------------ turntable (sprite sheet: FRAMES frames, COLS x ROWS) */
   function turntable(viewEl, imgEl, onUserDrag) {
     let frame = 0, zoom = 1, timer = 0, drag = null;
-    const set = i => { frame = ((i % FRAMES) + FRAMES) % FRAMES; imgEl.style.backgroundPosition = `${frame / (FRAMES - 1) * 100}% 0`; };
+    imgEl.style.backgroundSize = `${COLS * 100}% ${ROWS * 100}%`;
+    const set = i => {
+      frame = ((i % FRAMES) + FRAMES) % FRAMES;
+      imgEl.style.backgroundPosition = `${frame % COLS / (COLS - 1) * 100}% ${Math.floor(frame / COLS) / (ROWS - 1) * 100}%`;
+    };
     viewEl.addEventListener("pointerdown", e => {
       drag = { x: e.clientX, f: frame }; viewEl.setPointerCapture(e.pointerId); viewEl.classList.add("dragging");
       if (onUserDrag) onUserDrag();
