@@ -339,7 +339,10 @@ body::after { content: ""; position: fixed; inset: -20%; z-index: -2; pointer-ev
   color: var(--lilac); font: 600 13px var(--ui); }
 .m-badge { display: inline-block; margin-left: 8px; padding: 2px 7px 1px; border-radius: 5px; border: 1px solid #c9a24a;
   color: #f2c94c; background: rgba(242,201,76,.08); letter-spacing: 1px; }
-.m-facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
+.m-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 22px 0 0; }
+.m-facts .s-breath { grid-column: 1 / -1; }
+.m-facts .s-breath dd { font-size: 15px; }
+.m-note { margin: 8px 0 0; font-size: 13px; color: var(--mute); }
 .m-facts div { padding: 8px 14px 7px; border: 1px solid var(--line); border-radius: 10px; background: rgba(13,8,24,.8); }
 .m-facts dt { font: 400 10px var(--pixel); color: var(--mute); text-transform: uppercase; letter-spacing: 1px; }
 .m-facts dd { margin: 2px 0 0; font: 800 18px/1.2 var(--display); color: var(--lilac); }

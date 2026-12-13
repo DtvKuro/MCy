@@ -6,16 +6,17 @@
       lore: "A shadow dragon four times the size of the Ender Dragon, with glowing violet cracks and torn shadow wings.",
       unlock: "Defeat the Ender Dragon. Whoever breaks its egg becomes Kamish's ruler, forever. There is only ever one ruler: he can't be traded, and killing him doesn't take him.",
       abilities: [
-        "<b>Shadow Breath</b> on <kbd>F</kbd> while riding: a 1.5 s charge, then a 2 s stream. About 10 damage in a 24-block cone, plus wither and an undead curse. No block damage.",
+        "<b>Shadow Breath</b> on <kbd>F</kbd> while riding: a 1.5 s charge, then a 2 s stream. It reaches 96 blocks in a narrow cone and splashes 7 blocks wide where it hits the ground, so he can strike from high up. About 10 damage, plus wither and an undead curse. No block damage.",
         "<b>Walkable back:</b> while he is parked or slow, players can stand on his back and are carried along.",
         "Ride: right-click him (owner only). <kbd>W A S D</kbd> walk, sprint runs, <kbd>Space</kbd> takes off and climbs, in the air he flies where you look.",
         "<b>Arise:</b> sneak + right-click with an empty hand dismisses him; type <code>arise</code> in chat to call him back.",
         "Mortal, 200 HP. His owner, riders and trusted players can't hurt him. After he dies, Arise waits 60 s.",
       ],
-      facts: [["Length", "~70 blocks"], ["Wingspan", "~65 blocks"], ["Height", "~34 blocks"], ["Walk / run", "7 / 10 m/s"], ["Cruise / sprint", "20 / 25 m/s"]],
+      stats: { len: "80.8 blocks", wing: "74.5 blocks", height: "40.4 blocks", hp: "200", walk: "7 m/s", run: "10 m/s", cruise: "20 m/s", sprint: "25 m/s",
+        breath: "Shadow Breath · 96 blocks + 7-block ground splash · 10 dmg" },
       shots: [
         ["kamish_1", "Kamish, three-quarter view"], ["kamish_3", "Next to the vanilla Ender Dragon"],
-        ["kamish_2", "Head and horns"], ["kamish_4", "At night"],
+        ["kamish_2", "Head and horns"], ["kamish_4", "In flight, torn wings spread"],
       ],
     },
     {
@@ -29,7 +30,8 @@
         "Land by flying low with no keys: he flares and touches down on his hind feet.",
         "Shift + empty hand dismisses him. 150 HP.",
       ],
-      facts: [["Walk", "5 m/s"], ["Run", "12 m/s"], ["Cruise", "21 m/s"], ["Sprint-fly", "27 m/s"]],
+      stats: { len: "36.1 blocks", wing: "50.3 blocks", height: "11.9 blocks", hp: "150", walk: "5 m/s", run: "12 m/s", cruise: "21 m/s", sprint: "27 m/s",
+        breath: "Frost Breath · 18 blocks · 8 dmg" },
       shots: [
         ["kaisel_1", "Kaisel standing on his wrists, wing spires up"], ["kaisel_2", "In flight, trailing ink-smoke"],
         ["kaisel_3", "Riding: gliding"], ["kaisel_4", "Flaring to land"],
@@ -40,13 +42,19 @@
       lore: "An upright black dragon lord with a mane of blue spirit fire, steel-blue armour plates and huge ragged bat wings.",
       unlock: "Not decided yet.",
       abilities: ["Still being built: abilities and controls aren't decided yet."],
-      facts: [["Height", "~4.5 blocks standing (design target)"]],
+      stats: { len: "10.1 blocks", wing: "28.0 blocks", height: "11.8 blocks", hp: "200", walk: "5 m/s", run: "12 m/s", cruise: "21 m/s", sprint: "27 m/s",
+        breath: "Spirit Flame · 20 blocks · 8 dmg" },
+      statsNote: "Provisional: measured from his unfinished build (not merged or released yet), so these can still change.",
       shots: [
         ["murakan_1", "Model preview (not in-game yet)"], ["murakan_2", "Model preview, low angle"],
         ["murakan_3", "Head with the blue flame mane"],
       ],
     },
   ];
+
+  // every mount shows the same stat boxes in the same order, so they can be compared
+  const STATS = [["len", "Length"], ["wing", "Wingspan"], ["height", "Height"], ["hp", "HP"],
+    ["walk", "Walk"], ["run", "Run"], ["cruise", "Cruise"], ["sprint", "Sprint-fly"], ["breath", "Breath"]];
 
   const pane = document.getElementById("mounts");
   pane.innerHTML = MOUNTS.map((m, mi) => `
@@ -66,7 +74,8 @@
         <p>${m.unlock}</p>
         <h3>Abilities &amp; controls</h3>
         <ul>${m.abilities.map(a => `<li>${a}</li>`).join("")}</ul>
-        <dl class="m-facts">${m.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        <dl class="m-facts">${STATS.map(([k, label]) => `<div class="s-${k}"><dt>${label}</dt><dd>${m.stats[k] || "—"}</dd></div>`).join("")}</dl>
+        ${m.statsNote ? `<p class="m-note">${m.statsNote}</p>` : ""}
       </div>
     </article>`).join("");
 

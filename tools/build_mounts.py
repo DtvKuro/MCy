@@ -1,9 +1,10 @@
 """Copy mount screenshots into img/mounts/ as cropped, compressed WebP (16:9, max 960 wide).
 Sources are local test screenshots / model previews under Gaming/minecraft/Notes/feedback/.
 
-  python tools/build_mounts.py
+  python tools/build_mounts.py [name prefix ...]   e.g. "kamish" rebuilds only those
 """
 import os
+import sys
 from PIL import Image
 
 FB = r"C:\FXKuroo\Gaming\minecraft\Notes\feedback"
@@ -11,10 +12,10 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 
 # (output name, source relative to FB, crop box or None)
 SHOTS = [
-    ("kamish_1", r"kamish_round2\0001_sd_01b_three_quarter_day.png", (130, 60, 930, 510)),
-    ("kamish_2", r"kamish_round2\0002_sd_01c_head_closeup.png", None),
-    ("kamish_3", r"kamish_round2\0006_sd_04_scale_vs_ender_dragon.png", (330, 150, 970, 510)),
-    ("kamish_4", r"kamish_round2\0005_sd_01e_head_night.png", None),
+    ("kamish_1", r"kamish_catalog\0001_sd_01b_three_quarter_day.png", (340, 20, 1140, 470)),
+    ("kamish_2", r"kamish_catalog\0002_sd_01c_head_closeup.png", (260, 250, 960, 644)),
+    ("kamish_3", r"kamish_catalog\0017_sd_04_scale_vs_ender_dragon.png", (330, 160, 970, 520)),
+    ("kamish_4", r"kamish_catalog\0026_sd_21_live_fly_1.png", (100, 0, 1060, 540)),
     ("kaisel_1", r"kaisel_round3\0004_sd_r01c_idle_day_threequarter.png", (190, 20, 990, 470)),
     ("kaisel_2", r"kaisel_round3\0012_sd_r04_fly_day_3.png", (235, 30, 1035, 480)),
     ("kaisel_3", r"kaisel_round3\0045_sd_r16_ride_glide.png", None),
@@ -26,6 +27,8 @@ SHOTS = [
 
 os.makedirs(OUT, exist_ok=True)
 for name, src, box in SHOTS:
+    if sys.argv[1:] and not name.startswith(tuple(sys.argv[1:])):
+        continue
     im = Image.open(os.path.join(FB, src)).convert("RGB")
     if box:
         im = im.crop(box)
