@@ -39,15 +39,17 @@
   box.addEventListener("click", () => { box.hidden = true; });
   document.addEventListener("keydown", e => { if (e.key === "Escape") box.hidden = true; });
 
-  // tabs: weapons / armor / paintings
+  // tabs: weapons / armor / mounts / paintings
   const show = tab => {
     const w = tab === "weapons";
     document.getElementById("grid").hidden = !w;
     document.getElementById("weapon-controls").hidden = !w;
     document.getElementById("hint-weapons").hidden = !w;
     document.getElementById("hint-armor").hidden = tab !== "armor";
+    document.getElementById("hint-mounts").hidden = tab !== "mounts";
     document.getElementById("hint-paintings").hidden = tab !== "paintings";
     document.getElementById("armor-pane").hidden = tab !== "armor";
+    document.getElementById("mounts-pane").hidden = tab !== "mounts";
     pane.hidden = tab !== "paintings";
     for (const id of ["showcase", "stats", "armory"]) document.getElementById(id).hidden = !w;
     document.querySelector(".cta").hidden = !w;
@@ -57,5 +59,5 @@
   document.getElementById("tabs").addEventListener("click", e => {
     const b = e.target.closest("button"); if (b) show(b.dataset.tab);
   });
-  if (location.hash === "#paintings" || location.hash === "#armor") show(location.hash.slice(1));
+  if (["#paintings", "#armor", "#mounts"].includes(location.hash)) show(location.hash.slice(1));
 })();
