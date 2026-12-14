@@ -8,11 +8,11 @@
       abilities: [
         "<b>Shadow Breath</b> on <kbd>F</kbd> while riding: a 1.5 s charge, then a 2 s stream. It reaches 96 blocks in a narrow cone and splashes 7 blocks wide where it hits the ground, so he can strike from high up. About 10 damage, plus wither and an undead curse. No block damage.",
         "<b>Walkable back:</b> while he is parked or slow, players can stand on his back and are carried along.",
-        "Ride: right-click him (owner only). <kbd>W A S D</kbd> walk, sprint runs, <kbd>Space</kbd> takes off and climbs, in the air he flies where you look.",
+        "Ride: right-click him (owner only). <kbd>W A S D</kbd> walk, sprint runs, <kbd>Space</kbd> takes off and climbs, in the air he flies where you look; hold sprint in the air to fly faster.",
         "<b>Arise:</b> sneak + right-click with an empty hand dismisses him; type <code>arise</code> in chat to call him back.",
         "Mortal, 200 HP. His owner, riders and trusted players can't hurt him. After he dies, Arise waits 60 s.",
       ],
-      stats: { len: "80.8 blocks", wing: "74.5 blocks", height: "40.4 blocks", hp: "200", walk: "7 m/s", run: "10 m/s", cruise: "20 m/s", sprint: "25 m/s",
+      stats: { len: "80.8 blocks", wing: "74.5 blocks", height: "40.4 blocks", hp: "200", walk: "7 blocks/s", run: "10 blocks/s", cruise: "20 blocks/s", sprint: "25 blocks/s",
         breath: "Shadow Breath · 96 blocks + 7-block ground splash · 10 dmg" },
       shots: [
         ["kamish_1", "Kamish, three-quarter view"], ["kamish_3", "Next to the vanilla Ender Dragon"],
@@ -25,12 +25,12 @@
       unlock: "Kill Bellion, the Grand Marshal, boss of the S Class Dungeon. Anyone who kills him unlocks Kaisel.",
       abilities: [
         "<b>Frost Breath</b> on <kbd>F</kbd>: an 18-block cone, 8 damage plus Slowness III and freezing.",
-        "Ride: the owner right-clicks to mount; a trusted friend gets the second seat. <kbd>W A S D</kbd> along your view, sprint runs.",
+        "Ride: the owner right-clicks to mount; a trusted friend gets the second seat. <kbd>W A S D</kbd> along your view, sprint runs; hold sprint in the air to fly faster.",
         "<kbd>Space</kbd> on the ground crouches and leaps into the air; <kbd>Space</kbd> in the air climbs; look up or down to steer.",
         "Land by flying low with no keys: he flares and touches down on his hind feet.",
         "Shift + empty hand dismisses him. 150 HP.",
       ],
-      stats: { len: "36.1 blocks", wing: "50.3 blocks", height: "11.9 blocks", hp: "150", walk: "5 m/s", run: "12 m/s", cruise: "21 m/s", sprint: "27 m/s",
+      stats: { len: "36.1 blocks", wing: "50.3 blocks", height: "11.9 blocks", hp: "150", walk: "5 blocks/s", run: "12 blocks/s", cruise: "38 blocks/s", sprint: "50 blocks/s",
         breath: "Frost Breath · 18 blocks · 8 dmg" },
       shots: [
         ["kaisel_1", "Kaisel standing on his wrists, wing spires up"], ["kaisel_2", "In flight, trailing ink-smoke"],
@@ -42,7 +42,7 @@
       lore: "An upright black dragon lord with a mane of blue spirit fire, steel-blue armour plates and huge ragged bat wings.",
       unlock: "Not decided yet.",
       abilities: ["Still being built: abilities and controls aren't decided yet."],
-      stats: { len: "10.1 blocks", wing: "28.0 blocks", height: "11.8 blocks", hp: "200", walk: "5 m/s", run: "12 m/s", cruise: "21 m/s", sprint: "27 m/s",
+      stats: { len: "10.1 blocks", wing: "28.0 blocks", height: "11.8 blocks", hp: "200", walk: "5 blocks/s", run: "12 blocks/s", cruise: "38 blocks/s", sprint: "50 blocks/s",
         breath: "Spirit Flame · 20 blocks · 8 dmg" },
       statsNote: "Provisional: measured from his unfinished build (not merged or released yet), so these can still change.",
       shots: [
@@ -53,8 +53,8 @@
   ];
 
   // every mount shows the same stat boxes in the same order, so they can be compared
-  const STATS = [["len", "Length"], ["wing", "Wingspan"], ["height", "Height"], ["hp", "HP"],
-    ["walk", "Walk"], ["run", "Run"], ["cruise", "Cruise"], ["sprint", "Sprint-fly"], ["breath", "Breath"]];
+  const STATS = [["len", "Length"], ["wing", "Wingspan"], ["height", "Height"], ["hp", "Health"],
+    ["walk", "Walking speed"], ["run", "Running speed"], ["cruise", "Flying speed"], ["sprint", "Sprint flying speed"], ["breath", "Breath"]];
 
   const pane = document.getElementById("mounts");
   pane.innerHTML = MOUNTS.map((m, mi) => `
