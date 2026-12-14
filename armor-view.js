@@ -115,34 +115,41 @@
   const tip = document.getElementById("mc-tip");
   const preview = document.getElementById("inv-preview");
   const invSpin = turntable(preview, preview.querySelector(".spin-img"), () => invSpin.play(false));
-  // mat: "diamond" = the plain look, "netherite" = enchanted (the same look plus the aura; frames set_diamond / set_netherite)
-  let curSet = null, mat = "diamond";
+  // mat: "diamond" = the plain look, "netherite" = enchanted (the look plus the aura; frames set_diamond / set_netherite).
+  // metal: only for sets with a different netherite look (twoLooks): "n" = netherite (frames set_nplain / set_nench, <piece>_n).
+  let curSet = null, mat = "diamond", metal = "";
+  const metalEl = document.getElementById("inv-metal");
+  const pieceKey = p => p.piece + metal;
 
   function openInv(s) {
-    curSet = s; mat = "diamond";
+    curSet = s; mat = "diamond"; metal = "";
     document.getElementById("inv-title").textContent = s.name;
-    document.getElementById("inv-note").textContent = s.desc;
-    slotsEl.innerHTML = s.pieces.map((p, i) => `
-      <button class="slot" data-i="${i}" aria-label="${esc(p.name)}"><img src="${pic(s, "icon_" + p.piece)}" alt=""></button>`).join("");
+    metalEl.hidden = !s.twoLooks;
     inv.hidden = false; // visible first: the turntable only animates while shown
     setMat("diamond");
   }
   function setMat(m) {
     mat = m;
     document.querySelectorAll("#inv-mats button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
-    document.getElementById("inv-note").textContent = m === "netherite" ? curSet.aura : curSet.desc;
+    metalEl.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === metal));
+    const desc = metal && curSet.descN ? curSet.descN : curSet.desc;
+    document.getElementById("inv-note").textContent = m === "netherite" ? curSet.aura : desc;
+    slotsEl.innerHTML = curSet.pieces.map((p, i) => `
+      <button class="slot" data-i="${i}" aria-label="${esc(p.name)}"><img src="${pic(curSet, "icon_" + pieceKey(p))}" alt=""></button>`).join("");
     slotsEl.classList.toggle("netherite", m === "netherite");
-    invSpin.show(frames(curSet, "set_" + m));
+    const view = metal ? (m === "netherite" ? "set_nench" : "set_nplain") : "set_" + m;
+    invSpin.show(frames(curSet, view));
     invSpin.play(false);
   }
   document.getElementById("inv-mats").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMat(b.dataset.m); });
+  metalEl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { metal = b.dataset.k; setMat(mat); } });
 
   // Minecraft-style tooltip following the cursor
   slotsEl.addEventListener("pointermove", e => {
     const b = e.target.closest(".slot");
     if (!b) { tip.hidden = true; return; }
     const p = curSet.pieces[+b.dataset.i];
-    const base = (mat === "netherite" ? "Enchanted " : "") + p.label;
+    const base = (mat === "netherite" ? "Enchanted " : "") + (curSet.twoLooks ? (metal ? "Netherite " : "Diamond ") : "") + p.label;
     tip.innerHTML = `<b>${esc(p.name)}</b><span>${esc(base)}</span><span class="blue">Click to inspect</span>`;
     tip.hidden = false;
     tip.style.left = e.clientX + 14 + "px";
@@ -172,13 +179,13 @@
     document.getElementById("p-anvil").textContent = p.name;
     document.getElementById("p-chips").innerHTML = p.view ? `<span class="chip Wings">Elytra</span>` :
       `<span class="chip Armor">${esc(p.label)}</span><span class="chip Netherite">Aura when enchanted</span>`;
-    document.getElementById("p-aura").textContent = p.view ? s.wings.desc : "Same look, plus the aura. " + s.aura;
+    document.getElementById("p-aura").textContent = p.view ? s.wings.desc : (s.twoLooks ? "" : "Same look, plus the aura. ") + s.aura;
     document.getElementById("p-aura-h").textContent = p.view ? "The look" : "When enchanted";
     const copy = document.getElementById("p-copy");
     copy.textContent = "Copy name"; copy.classList.remove("done");
     invSpin.play(false);
     pm.hidden = false;
-    pSpin.show(frames(s, p.view || p.piece));
+    pSpin.show(frames(s, p.view || (s.twoLooks ? pieceKey(p) : p.piece)));
     setAuto(false);
   }
   function closePiece() { pm.hidden = true; pSpin.play(false); }
