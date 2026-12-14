@@ -40,7 +40,7 @@ SETS = [
         "name": "Golden King's Armor",
         "series": None,
         "desc": "Ornate gold plate with navy engravings, deep red cloth and a gold crown.",
-        "aura": "Golden aura: soft gold motes rise from the crown and the armor, with a faint ripple behind the back.",
+        "aura": "Golden aura: a soft gold flame-mist pours up off the whole armor, with a bright glowing rim and a few rising embers.",
         "pieces": {"helmet": "Golden King's Helm", "chestplate": "Golden King's Chestplate",
                    "leggings": "Golden King's Leggings", "boots": "Golden King's Boots"},
         "wings": {"name": "Golden King's Elytra",
@@ -52,7 +52,7 @@ SETS = [
         "series": "Solo Leveling",
         "desc": "Crimson knight plate: white eye slits, a flowing red ponytail and a tattered cape that sway as you move, "
                 "silver ring studs and a black belt.",
-        "aura": "Blood-red aura: crimson mist and embers drift off the armor and the white eyes pulse.",
+        "aura": "Blood-red aura: a crimson flame-mist mantle pours off the whole armor with drifting embers, and the white eyes pulse.",
         "pieces": {"helmet": "Igris's Helm", "chestplate": "Igris's Chestplate",
                    "leggings": "Igris's Leggings", "boots": "Igris's Boots"},
         "wings": {"name": "Igris's Elytra",
@@ -71,6 +71,9 @@ SETS = [
         "aura": "Violet aura: a black and violet flame-mist mantle pours off the whole armor.",
         "pieces": {"helmet": "Shadow Monarch's Helm", "chestplate": "Shadow Monarch's Chestplate",
                    "leggings": "Shadow Monarch's Leggings", "boots": "Shadow Monarch's Boots"},
+        "wings": {"name": "Shadow Monarch's Elytra",
+                  "desc": "Shadow wings: two spread wings of black and violet mist pour out of the shoulder blades while "
+                          "gliding and dissolve on landing. Rename an elytra, or merge it into a chestplate in an anvil."},
     },
     {
         "id": "berserker",
