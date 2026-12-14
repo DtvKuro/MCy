@@ -41,10 +41,15 @@
       name: "Murakan", kind: "Dragon lord", wip: true,
       lore: "An upright black dragon lord with a mane of blue spirit fire, steel-blue armour plates and huge ragged bat wings.",
       unlock: "Not decided yet.",
-      abilities: ["Still being built: abilities and controls aren't decided yet."],
+      abilities: [
+        "<b>Spirit Flame</b> on <kbd>F</kbd> while riding: a charge, then a 20-block stream of blue fire. 8 damage and sets targets on fire for 5 s.",
+        "Ride: the owner right-clicks to mount; a trusted friend gets the seat behind. <kbd>W A S D</kbd> walk, sprint runs; hold sprint in the air to fly faster.",
+        "<kbd>Space</kbd> on the ground crouches and leaps into the air with a wing beat; <kbd>Space</kbd> in the air climbs; he flies where you look.",
+        "Land by flying low and slow: he flares upright and touches down on his own.",
+        "Shift + empty hand dismisses him (he sinks into blue fire). 200 HP.",
+      ],
       stats: { len: "10.1 blocks", wing: "28.0 blocks", height: "11.8 blocks", hp: "200", walk: "5 blocks/s", run: "12 blocks/s", cruise: "38 blocks/s", sprint: "50 blocks/s",
         breath: "Spirit Flame · 20 blocks · 8 dmg" },
-      statsNote: "Provisional: measured from his unfinished build (not merged or released yet), so these can still change.",
       shots: [
         ["murakan_1", "Model preview (not in-game yet)"], ["murakan_2", "Model preview, low angle"],
         ["murakan_3", "Head with the blue flame mane"],
