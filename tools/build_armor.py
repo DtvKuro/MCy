@@ -76,7 +76,7 @@ SETS = [
         "id": "berserker",
         "name": "Berserker Armor",
         "series": None,
-        "desc": "Black jagged plate with rivets: a wolf-snouted helm with mean red glowing eyes, spiky pauldrons, "
+        "desc": "Black jagged plate with rivets: a wolf-snouted helm with mean red glowing eyes, smooth layered pauldrons, "
                 "clawed gauntlets and a long tattered black cape that sways as you move.",
         "aura": "Black aura: dark smoke and shadow mist pour off the armor with a grey rim and a faint red core.",
         "pieces": {"helmet": "Berserker Helm", "chestplate": "Berserker Chestplate",
