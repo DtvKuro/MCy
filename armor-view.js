@@ -90,7 +90,7 @@
         ${s.series ? `<span class="series-tag">${esc(s.series)}</span>` : ""}<img src="${pic(s, "thumb")}" alt="${esc(s.name)}" decoding="async"></div>
       <div class="card-body"><div class="name">${esc(s.name)}</div>
         <p class="group">Full set · 4 pieces</p>
-        <div class="chips"><span class="chip Armor">Diamond</span><span class="chip Netherite">Netherite + aura</span></div></div>
+        <div class="chips"><span class="chip Armor">Rename armor</span><span class="chip Netherite">Aura when enchanted</span></div></div>
     </article>`).join("") || `<div class="empty">No armor yet.</div>`;
   grid.addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openInv(SETS[+c.dataset.i]); });
 
@@ -115,6 +115,7 @@
   const tip = document.getElementById("mc-tip");
   const preview = document.getElementById("inv-preview");
   const invSpin = turntable(preview, preview.querySelector(".spin-img"), () => invSpin.play(false));
+  // mat: "diamond" = the plain look, "netherite" = enchanted (the same look plus the aura; frames set_diamond / set_netherite)
   let curSet = null, mat = "diamond";
 
   function openInv(s) {
@@ -141,7 +142,7 @@
     const b = e.target.closest(".slot");
     if (!b) { tip.hidden = true; return; }
     const p = curSet.pieces[+b.dataset.i];
-    const base = (mat === "netherite" ? "Netherite " : "Diamond ") + p.label;
+    const base = (mat === "netherite" ? "Enchanted " : "") + p.label;
     tip.innerHTML = `<b>${esc(p.name)}</b><span>${esc(base)}</span><span class="blue">Click to inspect</span>`;
     tip.hidden = false;
     tip.style.left = e.clientX + 14 + "px";
@@ -170,9 +171,9 @@
     document.getElementById("p-name").textContent = p.name;
     document.getElementById("p-anvil").textContent = p.name;
     document.getElementById("p-chips").innerHTML = p.view ? `<span class="chip Wings">Elytra</span>` :
-      `<span class="chip Armor">Diamond ${esc(p.label.toLowerCase())}</span><span class="chip Netherite">Netherite ${esc(p.label.toLowerCase())}</span>`;
+      `<span class="chip Armor">${esc(p.label)}</span><span class="chip Netherite">Aura when enchanted</span>`;
     document.getElementById("p-aura").textContent = p.view ? s.wings.desc : "Same look, plus the aura. " + s.aura;
-    document.getElementById("p-aura-h").textContent = p.view ? "The look" : "On netherite";
+    document.getElementById("p-aura-h").textContent = p.view ? "The look" : "When enchanted";
     const copy = document.getElementById("p-copy");
     copy.textContent = "Copy name"; copy.classList.remove("done");
     invSpin.play(false);
